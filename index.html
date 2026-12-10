@@ -410,7 +410,7 @@ async function submit(id){
     await fb.setDoc(fb.doc(fb.db,'checkins',me.uid),{uid:me.uid,name:me.displayName||'',[key]:r,['d_'+key]:fb.deleteField()},{merge:true});
     const mine={...(allChecks[me.uid]||{}),[key]:r};delete mine['d_'+key];allChecks[me.uid]=mine;
     st[id]=blank();render();rerender(id);$(id==='newsQuiz'?'newsQuizTitle':'vocabQuizTitle').scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(err){box.querySelector('.result').textContent='簽到沒有成功，請稍後再按一次。';box.querySelector('.go').disabled=false}
+  }catch(err){box.querySelector('.result').textContent='簽到沒有成功，請稍後再按一次。';box.querySelector('.go').disabled=false;authErr(err,'簽到失敗')}
 }
 
 /* ---------- word bank ---------- */
@@ -464,7 +464,23 @@ function authUI(){
   $('authBox').innerHTML=me?`<span>已登入：${esc(me.displayName||me.email||'')}</span>`:(fb?'<button class="gbtn" data-login>用 Google 登入，開始簽到</button><span>不登入也可以閱讀，但無法簽到。</span>':'');
   $('loginHint').style.display=(!me&&(page==='news'||page==='vocab'))?'block':'none';
 }
-async function login(){if(!fb){note('登入功能尚未設定完成。');return}try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider())}catch(e){if(e&&e.code!=='auth/popup-closed-by-user')note('登入沒有成功，請再試一次。')}}
+const AUTH_ERR={'auth/unauthorized-domain':'Firebase 還沒有授權這個網域。請到 Firebase → Authentication → 設定 → 授權網域，加入 cpbyu.github.io。',
+ 'auth/operation-not-allowed':'Firebase 還沒有開啟 Google 登入。請到 Firebase → Authentication → 登入方式，啟用 Google。',
+ 'auth/configuration-not-found':'Firebase 的 Authentication 還沒啟用。請到 Firebase → Authentication 按「開始使用」，再啟用 Google 登入。',
+ 'auth/popup-blocked':'瀏覽器擋住了登入視窗。請允許這個網站開啟彈出視窗後再試一次。',
+ 'auth/web-storage-unsupported':'這個瀏覽器不支援登入。請改用 Safari 或 Chrome 開啟。',
+ 'auth/operation-not-supported-in-this-environment':'這個瀏覽器不支援登入。請改用 Safari 或 Chrome 開啟。',
+ 'auth/network-request-failed':'網路連線有問題，請確認網路後再試一次。',
+ 'auth/invalid-api-key':'Firebase 設定有誤（API key 無效）。',
+ 'permission-denied':'資料庫拒絕存取。請確認 Firestore 的安全規則已經貼上並按下「發布」。'};
+function authErr(e,where){
+  const code=(e&&e.code)||'';if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return;
+  const inApp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
+  const msg=(AUTH_ERR[code]||(inApp?'你可能是在 LINE、Facebook 等 App 裡開啟網頁，這類內建瀏覽器常常無法登入。請點右上角選單，改用 Safari 或 Chrome 開啟。':'發生錯誤，請把這段訊息截圖給管理者。'))+(code?`（${code}）`:(e&&e.message?`（${e.message}）`:''));
+  const t=(where||'登入沒有成功')+'：'+msg;note(t);
+  const box=$('authBox');let el=$('authErr');if(!el){el=document.createElement('div');el.id='authErr';el.className='hint';el.style.color='var(--ink)';box.after(el)}el.textContent=t;
+}
+async function login(){if(!fb){authErr({code:'',message:'登入功能沒有載入成功，請重新整理網頁'});return}try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider());const el=$('authErr');if(el)el.remove()}catch(e){authErr(e)}}
 async function logout(){try{await fb.signOut(fb.auth)}catch(e){}}
 let unsub=[];
 async function initFirebase(){
@@ -483,9 +499,9 @@ async function initFirebase(){
       unsub.push(fs.onSnapshot(fs.collection(fb.db,'checkins'),snap=>{allChecks={};snap.forEach(d=>allChecks[d.id]=d.data()||{});
         const ids=[u.uid,...Object.keys(allChecks).filter(x=>x!==u.uid)];
         $('whoSel').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(id===u.uid?'我自己':(allChecks[id].name||'學員'))}</option>`).join('');$('whoSel').value=viewId;
-        $('whoBox').style.display=ids.length>1?'flex':'none';after()},()=>{}));
+        $('whoBox').style.display=ids.length>1?'flex':'none';after()},e=>authErr(e,'讀取簽到紀錄失敗')));
     }else{
-      unsub.push(fs.onSnapshot(fs.doc(fb.db,'checkins',u.uid),d=>{allChecks[u.uid]=d.data()||{};after()},()=>{}));
+      unsub.push(fs.onSnapshot(fs.doc(fb.db,'checkins',u.uid),d=>{allChecks[u.uid]=d.data()||{};after()},e=>authErr(e,'讀取簽到紀錄失敗')));
     }
   });
 }
@@ -497,7 +513,7 @@ async function initFirebase(){
   $('status').style.display=ks.length?'none':'block';$('status').textContent=ks.length?'':'還沒有講義。每天上午 10:00 會發布新的一篇。';
   render();
   if(ks.length){const k=idx.days[today]?today:ks[ks.length-1];const d=new Date(k+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);await open(k)}
-  initFirebase().catch(()=>{authUI();note('登入功能載入失敗，請稍後重新整理。')});
+  initFirebase().catch(e=>{authUI();authErr(e,'登入功能載入失敗')});
 })();
 </script>
 </body>
