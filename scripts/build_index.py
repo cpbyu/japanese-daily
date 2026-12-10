@@ -87,12 +87,14 @@ for p in sorted((DATA / "vocab").glob("*.json")):
     if d.get("date") != p.stem or not DATE.match(p.stem):
         err(f, "date 欄位必須和檔名相同（YYYY-MM-DD）")
     words = d.get("words", [])
-    check_words(f, words, 5)
-    if [w.get("cat") for w in words] != CATS:
-        err(f, "單字類別順序必須是：" + "、".join(CATS))
+    # 舊格式：每類 1 個（5 個字、10 題）；新格式：每類 3 個（15 個字、20 題）
+    per = 3 if len(words) == 15 else 1
+    check_words(f, words, 5 * per)
+    if [w.get("cat") for w in words] != [c for c in CATS for _ in range(per)]:
+        err(f, f"單字類別順序必須是：{'、'.join(CATS)}（每類 {per} 個，依序排列）")
     qs = d.get("quiz", [])
-    if len(qs) != 10:
-        err(f, f"單字測驗應為 10 題，實際 {len(qs)}")
+    if len(qs) != 10 * (2 if per == 3 else 1):
+        err(f, f"單字測驗應為 {10 * (2 if per == 3 else 1)} 題，實際 {len(qs)}")
     for i, q in enumerate(qs):
         t = q.get("type", "choice")
         if t == "choice":

@@ -139,7 +139,7 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
   </article>
   <article class="card furi"><div class="hrow"><h3>新聞單字</h3></div><div class="vocab" id="lVocab"></div></article>
   <article class="card quiz" id="newsQuiz"><div class="hrow"><h3 id="newsQuizTitle" style="scroll-margin-top:84px">新聞小測驗</h3><button class="chip" data-qfuri="newsQuiz">隱藏讀音</button></div><div class="qdone"></div><div class="qlist"></div>
-    <div class="submit"><button class="go">送出並蓋「聞」章</button><span class="result"></span></div></article>
+    <div class="submit"><button class="go">送出並蓋「聞」章</button><span class="result"></span><span class="saved"></span></div></article>
   </div>
 </section>
 
@@ -151,18 +151,22 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
 .tag{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--aiBg);color:#fff}
 .tag.cat{background:var(--shu)}
 .vd{margin:8px 0 6px}.vd .jp{display:block;font-size:17px}
+.tr{border:1px dashed var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:2px 10px;min-height:32px;font-size:13px;margin-top:4px}
+.zt{cursor:pointer}
+.cath{font:700 16px/1.3 "Zen Kaku Gothic New";color:var(--shu);margin:10px 0 -4px}
+.saved{font-size:13px;color:var(--mute);font-weight:400}
 .ex{margin:8px 0 0;padding-left:1.2em}.ex li{margin-bottom:8px}.ex .row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.ex .z{display:block;color:var(--mute);font-size:14px}
 </style>
 <section class="pane" id="pane-vocab">
   <div id="vocabEmpty" class="card empty-pane" style="display:none">這一天沒有單字背誦。</div>
   <div id="vocabBox">
-  <article class="card furi"><div class="hrow"><h3>今日 5 個單字</h3><button class="chip" data-furi="body">隱藏讀音</button></div>
-    <p class="note" style="margin:0 0 12px">動詞・い形容詞・な形容詞・片假名・副詞 各一個。按喇叭可以聽日文發音。</p>
+  <article class="card furi"><div class="hrow"><h3 id="vCount">今日單字</h3><button class="chip" data-furi="body">隱藏讀音</button></div>
+    <p class="note" style="margin:0 0 12px">動詞・い形容詞・な形容詞・片假名・副詞 各三個。按喇叭可以聽日文發音，點「點一下看翻譯」看中文。</p>
     <div class="vocab" id="vWords"></div></article>
   <article class="card quiz" id="vocabQuiz"><div class="hrow"><h3 id="vocabQuizTitle" style="scroll-margin-top:84px">單字小測驗</h3><button class="chip" data-qfuri="vocabQuiz">隱藏讀音</button></div>
     <p class="note" style="margin:0 0 10px">包含今天和以前學過的單字。選擇題會自動批改；口說和寫作題可以先看參考答案，再自己評分。</p>
     <div class="qdone"></div><div class="qlist"></div>
-    <div class="submit"><button class="go">送出並蓋「単」章</button><span class="result"></span></div></article>
+    <div class="submit"><button class="go">送出並蓋「単」章</button><span class="result"></span><span class="saved"></span></div></article>
   </div>
 </section>
 
@@ -230,7 +234,7 @@ const KIND={ja2zh:'日翻中',fill:'填空',listen:'聽音選字',read:'讀音',
 const PAGES={home:'首頁',news:'日文新聞',vocab:'單字背誦',bank:'單字庫'};
 let view=new Date();view.setDate(1);
 let idx={days:{}},lessons={},vocabs={},me=null,viewId=null,allChecks={},sel=null,page='home',fb=null,isAdmin=false;
-const blank=()=>({picks:[],writes:{},selfs:{},shown:{},rec:{},heard:{}});
+const blank=()=>({picks:[],writes:{},selfs:{},shown:{},rec:{},heard:{},touched:false});
 const st={newsQuiz:blank(),vocabQuiz:blank()};
 let sayMap={},sayKey=null,slow=false,jaVoice=null;
 const ss=window.speechSynthesis||null;
@@ -300,7 +304,7 @@ addEventListener('hashchange',()=>setPage(location.hash.slice(1)));
 
 /* ---------- lesson rendering ---------- */
 function wordCard(v,key,showCat){
-  return `<div class="v"><div class="vh"><span class="vw jp">${esc(v.word)}</span>${sb(key,[v.reading||plain(v.word)])}<span class="vr jp">${esc(v.reading)}</span>${showCat&&v.cat?`<span class="tag cat">${esc(v.cat)}</span>`:''}<span class="tag">${esc(v.level)}</span><span class="vr">${esc(v.pos)}</span></div><div class="vd"><span class="jp">${furi(v.explain_ja)}</span><b>${esc(v.meaning_zh)}</b></div><ol class="ex">${(v.examples||[]).map((e,j)=>`<li><span class="row"><span class="jp">${furi(e.ja)}</span>${sb(key+'-'+j,[plain(e.ja)])}</span><span class="z">${esc(e.zh)}</span></li>`).join('')}</ol></div>`;
+  return `<div class="v"><div class="vh"><span class="vw jp">${esc(v.word)}</span>${sb(key,[v.reading||plain(v.word)])}<span class="vr jp">${esc(v.reading)}</span>${showCat&&v.cat?`<span class="tag cat">${esc(v.cat)}</span>`:''}<span class="tag">${esc(v.level)}</span><span class="vr">${esc(v.pos)}</span></div><div class="vd"><span class="jp">${furi(v.explain_ja)}</span><b>${esc(v.meaning_zh)}</b></div><ol class="ex">${(v.examples||[]).map((e,j)=>`<li><span class="row"><span class="jp">${furi(e.ja)}</span>${sb(key+'-'+j,[plain(e.ja)])}</span><span class="z"><button class="tr" data-tr>點一下看翻譯</button><span class="zt" data-tr hidden>${esc(e.zh)}</span></span></li>`).join('')}</ol></div>`;
 }
 function renderNews(){
   const L=lessons[sel];$('newsEmpty').style.display=L?'none':'block';$('newsBox').style.display=L?'block':'none';if(!L)return;
@@ -315,7 +319,8 @@ function renderNews(){
 }
 function renderVocab(){
   const V=vocabs[sel];$('vocabEmpty').style.display=V?'none':'block';$('vocabBox').style.display=V?'block':'none';if(!V)return;
-  $('vWords').innerHTML=(V.words||[]).map((v,i)=>wordCard(v,'vw'+i,true)).join('');
+  const ws=V.words||[];$('vCount').textContent=`今日 ${ws.length} 個單字`;
+  $('vWords').innerHTML=ws.map((v,i)=>(v.cat&&(i===0||ws[i-1].cat!==v.cat)?`<div class="cath">${esc(v.cat)}</div>`:'')+wordCard(v,'vw'+i,false)).join('');
   renderQuiz('vocabQuiz',qsOf('vocabQuiz'),rec()['v_'+sel]);
 }
 function qsOf(id){return id==='newsQuiz'?(lessons[sel]?.quiz||[]).map(q=>({type:'choice',kind:'news',...q})):(vocabs[sel]?.quiz||[])}
@@ -325,6 +330,7 @@ const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&win
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
 function renderQuiz(id,qs,done){
   const box=$(id),S=st[id],other=!!me&&viewId!==me.uid,show=!!done||other;
+  if(!done&&!other&&me&&!S.touched){const dr=(allChecks[me.uid]||{})['d_'+qkey(id)];if(dr){S.picks=(dr.picks||[]).map(v=>v==null?undefined:v);S.writes={...(dr.writes||{})};S.selfs={...(dr.selfs||{})};S.shown={...(dr.shown||{})};S.restored=true}}
   const ans=done?.answers||[],wr=done?.writes||{},sf=done?.selfs||done?.speaks||{};
   box.querySelector('.qlist').innerHTML=qs.map((q,i)=>{
     const head=`<div class="qt"><span>${i+1}.</span><span class="qk">${esc(KIND[q.kind]||'選擇')}</span>${q.from&&q.from!==sel?`<span class="qk">複習 ${esc(q.from)}</span>`:''}<span class="jp" style="flex-basis:100%">${furi(q.q)}</span></div>`;
@@ -349,6 +355,7 @@ function renderQuiz(id,qs,done){
   }).join('');
   box.querySelector('.qdone').innerHTML=done?`<div class="big"><span class="st done">${id==='newsQuiz'?'聞':'単'}</span><div><b>選擇題 ${esc(done.score)} / ${esc(done.total)} 答對</b>${done.selfOk!=null?`<br><span>口說・寫作自評：${esc(done.selfOk)} / ${esc(done.selfTotal)} 題做對</span>`:''}<br><span class="note" style="margin:0">已於 ${esc(new Date(done.at).toLocaleString('zh-TW'))} 簽到</span></div></div>`:(me&&viewId!==me.uid?'<p class="note">這一天尚未作答。</p>':'');
   box.querySelector('.submit').style.display=show?'none':'flex';
+  if(S.restored&&!S.touched)box.querySelector('.saved').textContent='已載入上次儲存的作答';
   check(id);
 }
 function match(a,ref){const n=s=>kana(s).replace(/[、。！？!?,.\s「」]/g,'');return n(a)&&n(a)===n(ref)}
@@ -359,6 +366,12 @@ function check(id){
   box.querySelector('.result').textContent=qs.length?(me?`已完成 ${got} / ${qs.length}`:'登入後才能送出'):'';
 }
 function rerender(id){if(id==='newsQuiz')renderNews();else renderVocab()}
+const qkey=id=>id==='newsQuiz'?sel:'v_'+sel;
+const dtimer={};
+function touch(id){const S=st[id];S.touched=true;if(!me||!fb)return;clearTimeout(dtimer[id]);const box=$(id),key=qkey(id),uid=me.uid;
+  box.querySelector('.saved').textContent='儲存中…';
+  dtimer[id]=setTimeout(async()=>{const d={picks:S.picks.map(v=>v===undefined?null:v),writes:S.writes,selfs:S.selfs,shown:S.shown,at:Date.now()};
+    try{await fb.setDoc(fb.doc(fb.db,'checkins',uid),{uid,name:me.displayName||'',['d_'+key]:d},{merge:true});allChecks[uid]={...(allChecks[uid]||{}),['d_'+key]:d};box.querySelector('.saved').textContent='已自動儲存'}catch(e){box.querySelector('.saved').textContent='自動儲存失敗，請檢查網路'}},800)}
 let mediaRec=null,recog=null;
 async function toggleMic(id,i){
   const S=st[id];
@@ -369,7 +382,7 @@ async function toggleMic(id,i){
     mediaRec.ondataavailable=e=>chunks.push(e.data);
     mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(S.rec[i])URL.revokeObjectURL(S.rec[i]);S.rec[i]=URL.createObjectURL(new Blob(chunks,{type:mediaRec.mimeType||'audio/webm'}));S.recording=null;rerender(id)};
     if(SR){try{recog=new SR();recog.lang='ja-JP';recog.interimResults=false;recog.onresult=e=>{S.heard[i]=[...e.results].map(r=>r[0].transcript).join('')};recog.onerror=()=>{};recog.start()}catch(e){recog=null}}
-    mediaRec.start();S.recording=i;rerender(id);
+    mediaRec.start();S.recording=i;S.touched=true;rerender(id);
   }catch(e){note('無法使用麥克風。請在瀏覽器允許麥克風權限，或改按「先看答案」自己練習。')}
 }
 function wireQuiz(id){
@@ -377,12 +390,12 @@ function wireQuiz(id){
   box.addEventListener('click',e=>{
     const S=st[id];
     const o=e.target.closest('.opt');
-    if(o&&!o.disabled){S.picks[+o.dataset.q]=+o.dataset.o;o.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('pick',x===o));check(id);return}
+    if(o&&!o.disabled){S.picks[+o.dataset.q]=+o.dataset.o;o.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('pick',x===o));check(id);touch(id);return}
     const m=e.target.closest('[data-mic]');if(m){toggleMic(id,+m.dataset.mic);return}
-    const rv=e.target.closest('[data-reveal]');if(rv){S.shown[+rv.dataset.reveal]=1;rerender(id);return}
-    const sf=e.target.closest('[data-self]');if(sf&&!sf.disabled){S.selfs[+sf.dataset.self]=sf.dataset.v;sf.parentNode.querySelectorAll('[data-self]').forEach(x=>x.classList.toggle('on',x===sf));check(id)}
+    const rv=e.target.closest('[data-reveal]');if(rv){S.shown[+rv.dataset.reveal]=1;touch(id);rerender(id);return}
+    const sf=e.target.closest('[data-self]');if(sf&&!sf.disabled){S.selfs[+sf.dataset.self]=sf.dataset.v;sf.parentNode.querySelectorAll('[data-self]').forEach(x=>x.classList.toggle('on',x===sf));check(id);touch(id)}
   });
-  box.addEventListener('input',e=>{const t=e.target.closest('[data-w]');if(t){st[id].writes[+t.dataset.w]=t.value;check(id)}});
+  box.addEventListener('input',e=>{const t=e.target.closest('[data-w]');if(t){st[id].writes[+t.dataset.w]=t.value;check(id);touch(id)}});
   box.addEventListener('change',e=>{const f=e.target.closest('[data-rec]');if(f&&f.files&&f.files[0]){const i=+f.dataset.rec,S=st[id];if(S.rec[i])URL.revokeObjectURL(S.rec[i]);S.rec[i]=URL.createObjectURL(f.files[0]);rerender(id)}});
   box.querySelector('.go').addEventListener('click',()=>submit(id));
 }
@@ -393,8 +406,9 @@ async function submit(id){
   if(id==='vocabQuiz'){r.writes={};r.selfs={};qs.forEach((q,i)=>{if(q.type==='write')r.writes[i]=(S.writes[i]||'').trim().slice(0,400);if(q.type==='write'||q.type==='speak')r.selfs[i]=S.selfs[i]});r.selfTotal=Object.keys(r.selfs).length;r.selfOk=Object.values(r.selfs).filter(v=>v==='ok').length}
   box.querySelector('.go').disabled=true;box.querySelector('.result').textContent='簽到中…';
   try{
-    await fb.setDoc(fb.doc(fb.db,'checkins',me.uid),{uid:me.uid,name:me.displayName||'',[key]:r},{merge:true});
-    allChecks[me.uid]={...(allChecks[me.uid]||{}),[key]:r};
+    clearTimeout(dtimer[id]);
+    await fb.setDoc(fb.doc(fb.db,'checkins',me.uid),{uid:me.uid,name:me.displayName||'',[key]:r,['d_'+key]:fb.deleteField()},{merge:true});
+    const mine={...(allChecks[me.uid]||{}),[key]:r};delete mine['d_'+key];allChecks[me.uid]=mine;
     st[id]=blank();render();rerender(id);$(id==='newsQuiz'?'newsQuizTitle':'vocabQuizTitle').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(err){box.querySelector('.result').textContent='簽到沒有成功，請稍後再按一次。';box.querySelector('.go').disabled=false}
 }
@@ -431,6 +445,7 @@ document.addEventListener('click',e=>{
   const s=e.target.closest('[data-s]');if(s){say(s.dataset.s);return}
   const f=e.target.closest('[data-furi]');if(f){const on=document.body.classList.toggle('nofuri');document.querySelectorAll('[data-furi]').forEach(b=>b.textContent=on?'顯示讀音':'隱藏讀音');return}
   const q=e.target.closest('[data-qfuri]');if(q){const on=$(q.dataset.qfuri).classList.toggle('nofuri');q.textContent=on?'顯示讀音':'隱藏讀音';return}
+  const tr=e.target.closest('[data-tr]');if(tr){const z=tr.parentNode;const b=z.querySelector('.tr'),t=z.querySelector('.zt');const show=t.hidden;t.hidden=!show;b.hidden=show;return}
   const l=e.target.closest('[data-login],#authLink');if(l){e.preventDefault();closeMenu();me?logout():login()}
 });
 $('rateBtn').style.display='';
@@ -456,13 +471,13 @@ async function initFirebase(){
   if(!firebaseConfig||!firebaseConfig.apiKey||/請填入/.test(firebaseConfig.apiKey)){authUI();return}
   const [app,auth,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   const a=app.initializeApp(firebaseConfig);
-  fb={auth:auth.getAuth(a),db:fs.getFirestore(a),GoogleAuthProvider:auth.GoogleAuthProvider,signInWithPopup:auth.signInWithPopup,signOut:auth.signOut,doc:fs.doc,setDoc:fs.setDoc};
+  fb={auth:auth.getAuth(a),db:fs.getFirestore(a),GoogleAuthProvider:auth.GoogleAuthProvider,signInWithPopup:auth.signInWithPopup,signOut:auth.signOut,doc:fs.doc,setDoc:fs.setDoc,deleteField:fs.deleteField};
   auth.onAuthStateChanged(fb.auth,u=>{
     unsub.forEach(f=>f());unsub=[];me=u;allChecks={};viewId=u?u.uid:null;
     isAdmin=!!(u&&u.email&&(ADMIN_EMAILS||[]).map(x=>x.toLowerCase()).includes(u.email.toLowerCase()));
     $('whoBox').style.display='none';authUI();render();if(sel){renderNews();renderVocab()}
     if(!u)return;
-    const idle=id=>{const S=st[id];return !S.picks.some(v=>v!==undefined)&&!Object.keys(S.writes).length&&!Object.keys(S.selfs).length&&!Object.keys(S.rec).length};
+    const idle=id=>!st[id].touched;
     const after=()=>{render();if(sel){if(idle('newsQuiz'))renderNews();if(idle('vocabQuiz'))renderVocab()}};
     if(isAdmin){
       unsub.push(fs.onSnapshot(fs.collection(fb.db,'checkins'),snap=>{allChecks={};snap.forEach(d=>allChecks[d.id]=d.data()||{});
