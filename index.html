@@ -58,6 +58,7 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
 .stats b{display:block;font:900 30px/1 var(--jpf);color:#fff}.stats span{font-size:13px;color:#c9d6f0}
 .page{display:none}.page.on{display:block}
 .auth{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#c9d6f0;font-size:14px}
+.pnote{font-size:13px;color:var(--mute)}.pnote a{color:inherit}.hero-note{flex-basis:100%;color:#c9d6f0;margin-top:-2px}
 .gbtn{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:#fff;color:#1f3a68;font-weight:700}
 .hint{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--shu) 10%,var(--paper));font-size:14px}
 .dayline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-weight:700}
@@ -71,6 +72,7 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
     <a href="#home" data-pg="home">ホーム</a><a href="#news" data-pg="news">毎日ニュース</a><a href="#vocab" data-pg="vocab">毎日の単語</a><a href="#bank" data-pg="bank">単語帳</a>
     <div style="border-top:1px solid var(--line);margin:6px 4px"></div>
     <a href="#" id="authLink">用 Google 登入</a>
+    <a href="privacy.html" style="font-weight:400;font-size:14px">隱私權說明</a>
   </nav>
 </div></header>
 
@@ -338,7 +340,7 @@ function renderQuiz(id,qs,done){
   const box=$(id),S=st[id],other=!!me&&viewId!==me.uid,show=!!done||other;
   const gate=box.querySelector('.qgate');
   if(!me){
-    gate.innerHTML=`<div class="hint" style="margin:0"><b>登入 Google 帳號後就能作答</b><br>共 ${qs.length} 題。登入後作答會自動儲存，送出就能蓋章簽到。<div style="margin-top:10px">${fb?'<button class="go" data-login style="background:var(--aiBg)">用 Google 登入</button>':(fbLoading?'<button class="go" disabled style="background:var(--aiBg)">登入功能載入中…</button>':'')}</div></div>`;
+    gate.innerHTML=`<div class="hint" style="margin:0"><b>登入 Google 帳號後就能作答</b><br>共 ${qs.length} 題。登入後作答會自動儲存，送出就能蓋章簽到。<div style="margin-top:10px">${fb?'<button class="go" data-login style="background:var(--aiBg)">用 Google 登入</button>':(fbLoading?'<button class="go" disabled style="background:var(--aiBg)">登入功能載入中…</button>':'')}<div style="margin-top:8px"><span class="pnote">登入僅用於保存個人學習與打卡進度，詳見<a href="privacy.html">隱私權說明</a></span></div></div></div>`;
     box.querySelector('.qlist').innerHTML='';box.querySelector('.qdone').innerHTML='';box.querySelector('.submit').style.display='none';return;
   }
   gate.innerHTML='';
@@ -473,7 +475,7 @@ render();setPage(location.hash.slice(1));
 function authUI(){
   $('authLink').textContent=me?'登出':'用 Google 登入';
   if(!me&&sel){if(lessons[sel])renderQuiz('newsQuiz',qsOf('newsQuiz'),null);if(vocabs[sel])renderQuiz('vocabQuiz',qsOf('vocabQuiz'),null)}
-  $('authBox').innerHTML=me?`<span>已登入：${esc(me.displayName||me.email||'')}</span>`:(fb?'<button class="gbtn" data-login>用 Google 登入，開始簽到</button><span>不登入也可以閱讀，但無法簽到。</span>':(fbLoading?'<button class="gbtn" disabled style="opacity:.6">登入功能載入中…</button>':''));
+  $('authBox').innerHTML=me?`<span>已登入：${esc(me.displayName||me.email||'')}</span>`:(fb?'<button class="gbtn" data-login>用 Google 登入，開始簽到</button><span>不登入也可以閱讀，但無法簽到。</span><span class="pnote hero-note">登入僅用於保存個人學習與打卡進度，詳見<a href="privacy.html">隱私權說明</a></span>':(fbLoading?'<button class="gbtn" disabled style="opacity:.6">登入功能載入中…</button>':''));
 }
 const AUTH_ERR={'auth/unauthorized-domain':'Firebase 還沒有授權這個網域。請到 Firebase → Authentication → 設定 → 授權網域，加入 cpbyu.github.io。',
  'auth/operation-not-allowed':'Firebase 還沒有開啟 Google 登入。請到 Firebase → Authentication → 登入方式，啟用 Google。',
