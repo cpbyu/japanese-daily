@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 管理者 Email：可以查看所有人的簽到紀錄（要和 config.js 的 ADMIN_EMAILS 一致）
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email in ['cpb.yuyu@gmail.com'];
+    }
+    // 每個人只能讀寫自己的簽到文件 checkins/{自己的 uid}
+    match /checkins/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && request.resource.data.uid == uid;
+      allow delete: if false;
+    }
+    // 其他一律拒絕
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
