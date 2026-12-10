@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>毎日ニュース日本語</title>
 <meta name="description" content="每天一篇日本新聞與 5 個 N4–N5 單字，附讀音、朗讀、測驗與簽到月曆。">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Noto+Sans+TC:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE: calm, encouraging study log for a family learner.
    IDEA: a paper check-in sheet where each finished part of the day gets a vermilion hanko stamp.
@@ -271,7 +276,7 @@ function stats(){
 async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json()}
 async function loadDay(k){
   const x=D(k),jobs=[];
-  if(x.news&&!lessons[k])jobs.push(getJSON(`data/lessons/${k}.json`).then(j=>lessons[k]=j).catch(()=>{}));
+  if(x.news&&!lessons[k])jobs.push(getJSON(`data/lessons/${k}.json`).then(j=>lessons[k]=j).catch(()=>note('講義檔案讀取失敗，請重新整理網頁。')));
   if(x.words&&!vocabs[k])jobs.push(getJSON(`data/vocab/${k}.json`).then(j=>vocabs[k]=j).catch(()=>{}));
   await Promise.all(jobs);
 }
@@ -281,7 +286,9 @@ async function open(k,go){
   st.newsQuiz=blank();st.vocabQuiz=blank();
   const d=new Date(k+'T00:00');$('dayText').textContent=`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）的講義`;
   if(go)location.hash=go;
+  if((x.news&&!lessons[k])||(x.words&&!vocabs[k])){$('newsBox').style.display='none';$('vocabBox').style.display='none';$('newsEmpty').style.display='block';$('vocabEmpty').style.display='block';$('newsEmpty').textContent=$('vocabEmpty').textContent='講義載入中…'}
   await loadDay(k);if(sel!==k)return;
+  $('newsEmpty').textContent='這一天沒有新聞講義。';$('vocabEmpty').textContent='這一天沒有單字背誦。';
   renderNews();renderVocab();
 }
 function setPage(p){
@@ -461,7 +468,7 @@ render();setPage(location.hash.slice(1));
 /* ---------- auth & check-ins (Firebase) ---------- */
 function authUI(){
   $('authLink').textContent=me?'登出':'用 Google 登入';
-  $('authBox').innerHTML=me?`<span>已登入：${esc(me.displayName||me.email||'')}</span>`:(fb?'<button class="gbtn" data-login>用 Google 登入，開始簽到</button><span>不登入也可以閱讀，但無法簽到。</span>':'');
+  $('authBox').innerHTML=me?`<span>已登入：${esc(me.displayName||me.email||'')}</span>`:(fb?'<button class="gbtn" data-login>用 Google 登入，開始簽到</button><span>不登入也可以閱讀，但無法簽到。</span>':(fbLoading?'<button class="gbtn" disabled style="opacity:.6">登入功能載入中…</button>':''));
   $('loginHint').style.display=(!me&&(page==='news'||page==='vocab'))?'block':'none';
 }
 const AUTH_ERR={'auth/unauthorized-domain':'Firebase 還沒有授權這個網域。請到 Firebase → Authentication → 設定 → 授權網域，加入 cpbyu.github.io。',
@@ -480,12 +487,13 @@ function authErr(e,where){
   const t=(where||'登入沒有成功')+'：'+msg;note(t);
   const box=$('authBox');let el=$('authErr');if(!el){el=document.createElement('div');el.id='authErr';el.className='hint';el.style.color='var(--ink)';box.after(el)}el.textContent=t;
 }
-async function login(){if(!fb){authErr({code:'',message:'登入功能沒有載入成功，請重新整理網頁'});return}try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider());const el=$('authErr');if(el)el.remove()}catch(e){authErr(e)}}
+async function login(){if(!fb){if(fbLoading){note('登入功能還在載入，請等幾秒後再按一次。');const el=$('authErr');if(el)el.remove();return}authErr({code:'',message:'登入功能沒有載入成功，請重新整理網頁'});return}try{await fb.signInWithPopup(fb.auth,new fb.GoogleAuthProvider());const el=$('authErr');if(el)el.remove()}catch(e){authErr(e)}}
 async function logout(){try{await fb.signOut(fb.auth)}catch(e){}}
-let unsub=[];
+let unsub=[],fbLoading=true;
 async function initFirebase(){
-  if(!firebaseConfig||!firebaseConfig.apiKey||/請填入/.test(firebaseConfig.apiKey)){authUI();return}
-  const [app,auth,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  if(!firebaseConfig||!firebaseConfig.apiKey||/請填入/.test(firebaseConfig.apiKey)){fbLoading=false;authUI();return}
+  authUI();
+  let app,auth,fs;try{[app,auth,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')])}finally{fbLoading=false}
   const a=app.initializeApp(firebaseConfig);
   fb={auth:auth.getAuth(a),db:fs.getFirestore(a),GoogleAuthProvider:auth.GoogleAuthProvider,signInWithPopup:auth.signInWithPopup,signOut:auth.signOut,doc:fs.doc,setDoc:fs.setDoc,deleteField:fs.deleteField};
   auth.onAuthStateChanged(fb.auth,u=>{
@@ -507,13 +515,14 @@ async function initFirebase(){
 }
 
 /* ---------- start ---------- */
+$('newsBox').style.display='none';$('vocabBox').style.display='none';$('newsEmpty').style.display='block';$('vocabEmpty').style.display='block';$('newsEmpty').textContent=$('vocabEmpty').textContent='講義載入中…';
+initFirebase().catch(e=>{fbLoading=false;authUI();authErr(e,'登入功能載入失敗')});
 (async()=>{
   try{idx=await getJSON('data/index.json')}catch(e){$('status').textContent='讀取講義清單失敗，請稍後重新整理。';return}
   const ks=Object.keys(idx.days||{}).sort();
   $('status').style.display=ks.length?'none':'block';$('status').textContent=ks.length?'':'還沒有講義。每天上午 10:00 會發布新的一篇。';
   render();
   if(ks.length){const k=idx.days[today]?today:ks[ks.length-1];const d=new Date(k+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);await open(k)}
-  initFirebase().catch(e=>{authUI();authErr(e,'登入功能載入失敗')});
 })();
 </script>
 </body>
