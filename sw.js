@@ -1,5 +1,5 @@
-// 離線快取：網頁外框先用快取（秒開）再背景更新；講義資料優先抓最新、抓不到才用快取。
-const VERSION = 'jd-v3';
+// 離線快取：網頁與講義一律先抓最新版，網路慢或離線才用快取；Firebase 程式與圖示用快取。
+const VERSION = 'jd-v4';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const FIREBASE = 'https://www.gstatic.com/firebasejs/';
 
@@ -26,8 +26,8 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return; // 登入、資料庫等其他服務一律直接連線
 
-  // 講義資料：先抓最新，3 秒沒回應或離線才用快取
-  if (url.pathname.includes('/data/')) {
+  // 網頁本身與講義資料：先抓最新版，3 秒沒回應或離線才用快取（避免更新後一直看到舊版）
+  if (req.mode === 'navigate' || url.pathname.includes('/data/') || /\.(html|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) {
     e.respondWith(caches.open(VERSION).then(c => {
       const net = fromNetwork(req, c);
       const timeout = new Promise(r => setTimeout(r, 3000)).then(() => c.match(req, { ignoreSearch: true }));
@@ -36,7 +36,7 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // 網頁外框、圖示：先給快取（秒開），同時背景更新
+  // 圖示等不常變的檔案：先給快取，同時背景更新
   e.respondWith(caches.open(VERSION).then(c => c.match(req, { ignoreSearch: true }).then(hit => {
     const net = fromNetwork(req, c).catch(() => hit);
     return hit || net;
