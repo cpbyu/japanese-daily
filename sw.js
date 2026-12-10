@@ -1,5 +1,5 @@
 // 離線快取：網頁外框先用快取（秒開）再背景更新；講義資料優先抓最新、抓不到才用快取。
-const VERSION = 'jd-v1';
+const VERSION = 'jd-v2';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const FIREBASE = 'https://www.gstatic.com/firebasejs/';
 
