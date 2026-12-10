@@ -318,7 +318,7 @@ function wordCard(v,key,showCat){
 function renderNews(){
   const L=lessons[sel];$('newsEmpty').style.display=L?'none':'block';$('newsBox').style.display=L?'block':'none';if(!L)return;
   const url=/^https:\/\//.test(L.url||'')?L.url:'';
-  $('lMeta').innerHTML=`<span>${esc(L.date)}</span><span>${esc(L.source)}</span>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">閱讀原文</a>`:''}`;
+  $('lMeta').innerHTML=`<span>${esc(L.date)}</span><span>${esc(L.source)}</span>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">閱讀原文</a>`:''}`;
   $('lTitle').innerHTML=furi(L.title_ja);
   $('lBody').innerHTML=(L.summary_ja||'').split(/\n+/).map(p=>`<p>${furi(p)}</p>`).join('');
   sayMap.news=[plain(L.title_ja),...(L.summary_ja||'').split(/\n+/).map(plain)].filter(Boolean);
