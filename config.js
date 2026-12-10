@@ -8,6 +8,4 @@ export const firebaseConfig = {
   messagingSenderId: "182286059456",
   appId: "1:182286059456:web:d576209d4ec5e4fac7ea25"
 };
-
-// 可以查看所有學員進度的管理者 Email（也要寫進 firestore.rules）。
-export const ADMIN_EMAILS = ["cpb.yuyu@gmail.com"];
+// 沒有管理者：網站上任何人（包括網站維護者）都只能看到自己的簽到紀錄。

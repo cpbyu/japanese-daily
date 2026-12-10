@@ -56,8 +56,6 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
 .hero p{margin:0;color:#c9d6f0;line-height:2}.hero rt{color:#9fb3d9}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px}
 .stats b{display:block;font:900 30px/1 var(--jpf);color:#fff}.stats span{font-size:13px;color:#c9d6f0}
-.who{margin-top:16px;display:none;gap:8px;align-items:center;font-size:14px;color:#c9d6f0}
-.who select{font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:0}
 .page{display:none}.page.on{display:block}
 .auth{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#c9d6f0;font-size:14px}
 .gbtn{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:#fff;color:#1f3a68;font-weight:700}
@@ -81,7 +79,6 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
   <p class="jp"><ruby>毎日<rt>まいにち</rt></ruby>1<ruby>本<rt>ぽん</rt></ruby>のニュースといくつかの<ruby>単語<rt>たんご</rt></ruby>。テストでスタンプを<ruby>集<rt>あつ</rt></ruby>めて、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>学習<rt>がくしゅう</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>そう！</p>
   <div class="stats"><div><b id="stMonth">–</b><span>本月全勤天數</span></div><div><b id="stStreak">–</b><span>連續全勤</span></div><div><b id="stWords">–</b><span>已學單字</span></div></div>
   <div class="auth" id="authBox"></div>
-  <label class="who" id="whoBox">查看進度：<select id="whoSel"></select></label>
 </div></section>
 
 <style>
@@ -225,7 +222,7 @@ textarea{width:100%;min-height:76px;font:16px/1.6 var(--jpf);padding:10px;border
 <button class="totop" id="toTop" aria-label="回到頂端"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <script type="module">
-import { firebaseConfig, ADMIN_EMAILS } from './config.js';
+import { firebaseConfig } from './config.js';
 const FB='https://www.gstatic.com/firebasejs/10.14.1/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -241,7 +238,7 @@ const CATS=['動詞','い形容詞','な形容詞','片假名','副詞'];
 const KIND={ja2zh:'日翻中',fill:'填空',listen:'聽音選字',read:'讀音',news:'新聞題',speak:'口說練習',zh2ja:'中翻日',make:'日文造句'};
 const PAGES={home:'ホーム',news:'毎日ニュース',vocab:'毎日の単語',bank:'単語帳'};
 let view=new Date();view.setDate(1);
-let idx={days:{}},lessons={},vocabs={},me=null,viewId=null,allChecks={},sel=null,page='home',fb=null,isAdmin=false;
+let idx={days:{}},lessons={},vocabs={},me=null,viewId=null,allChecks={},sel=null,page='home',fb=null;
 const blank=()=>({picks:[],writes:{},selfs:{},shown:{},rec:{},heard:{},touched:false});
 const st={newsQuiz:blank(),vocabQuiz:blank()};
 let sayMap={},sayKey=null,slow=false,jaVoice=null;
@@ -386,7 +383,7 @@ const dtimer={};
 function touch(id){const S=st[id];S.touched=true;if(!me||!fb)return;clearTimeout(dtimer[id]);const box=$(id),key=qkey(id),uid=me.uid;
   box.querySelector('.saved').textContent='儲存中…';
   dtimer[id]=setTimeout(async()=>{const d={picks:S.picks.map(v=>v===undefined?null:v),writes:S.writes,selfs:S.selfs,shown:S.shown,at:Date.now()};
-    try{await fb.setDoc(fb.doc(fb.db,'checkins',uid),{uid,name:me.displayName||'',['d_'+key]:d},{merge:true});allChecks[uid]={...(allChecks[uid]||{}),['d_'+key]:d};box.querySelector('.saved').textContent='已自動儲存'}catch(e){box.querySelector('.saved').textContent='自動儲存失敗，請檢查網路'}},800)}
+    try{await fb.setDoc(fb.doc(fb.db,'checkins',uid),{uid,name:fb.deleteField(),['d_'+key]:d},{merge:true});allChecks[uid]={...(allChecks[uid]||{}),['d_'+key]:d};box.querySelector('.saved').textContent='已自動儲存'}catch(e){box.querySelector('.saved').textContent='自動儲存失敗，請檢查網路'}},800)}
 let mediaRec=null,recog=null;
 async function toggleMic(id,i){
   const S=st[id];
@@ -422,7 +419,7 @@ async function submit(id){
   box.querySelector('.go').disabled=true;box.querySelector('.result').textContent='簽到中…';
   try{
     clearTimeout(dtimer[id]);
-    await fb.setDoc(fb.doc(fb.db,'checkins',me.uid),{uid:me.uid,name:me.displayName||'',[key]:r,['d_'+key]:fb.deleteField()},{merge:true});
+    await fb.setDoc(fb.doc(fb.db,'checkins',me.uid),{uid:me.uid,name:fb.deleteField(),[key]:r,['d_'+key]:fb.deleteField()},{merge:true});
     const mine={...(allChecks[me.uid]||{}),[key]:r};delete mine['d_'+key];allChecks[me.uid]=mine;
     st[id]=blank();render();rerender(id);$(id==='newsQuiz'?'newsQuizTitle':'vocabQuizTitle').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(err){box.querySelector('.result').textContent='簽到沒有成功，請稍後再按一次。';box.querySelector('.go').disabled=false;authErr(err,'簽到失敗')}
@@ -468,7 +465,6 @@ $('rateBtn').onclick=()=>{slow=!slow;$('rateBtn').textContent='朗讀速度：'+
 $('cal').addEventListener('click',e=>{const b=e.target.closest('.day.has');if(b)open(b.dataset.k,D(b.dataset.k).news?'news':'vocab')});
 $('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
 $('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
-$('whoSel').onchange=()=>{viewId=$('whoSel').value;render();if(sel){renderNews();renderVocab()}};
 const tb=$('toTop');addEventListener('scroll',()=>tb.classList.toggle('show',scrollY>500),{passive:true});tb.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 wireQuiz('newsQuiz');wireQuiz('vocabQuiz');
 render();setPage(location.hash.slice(1));
@@ -506,23 +502,14 @@ async function initFirebase(){
   fb={auth:auth.getAuth(a),db:fs.getFirestore(a),GoogleAuthProvider:auth.GoogleAuthProvider,signInWithPopup:auth.signInWithPopup,signOut:auth.signOut,doc:fs.doc,setDoc:fs.setDoc,deleteField:fs.deleteField};
   auth.onAuthStateChanged(fb.auth,u=>{
     unsub.forEach(f=>f());unsub=[];me=u;allChecks={};viewId=u?u.uid:null;
-    isAdmin=!!(u&&u.email&&(ADMIN_EMAILS||[]).map(x=>x.toLowerCase()).includes(u.email.toLowerCase()));
-    $('whoBox').style.display='none';authUI();render();if(sel){renderNews();renderVocab()}
+    authUI();render();if(sel){renderNews();renderVocab()}
     if(!u)return;
     const idle=id=>!st[id].touched;
     const after=()=>{render();if(sel){if(idle('newsQuiz'))renderNews();if(idle('vocabQuiz'))renderVocab()}};
     (async()=>{
       try{
-        if(isAdmin){
-          const snap=await fs.getDocs(fs.collection(fb.db,'checkins'));if(me!==u)return;
-          allChecks={};snap.forEach(d=>allChecks[d.id]=d.data()||{});
-          const ids=[u.uid,...Object.keys(allChecks).filter(x=>x!==u.uid)];
-          $('whoSel').innerHTML=ids.map(id=>`<option value="${esc(id)}">${esc(id===u.uid?'我自己':(allChecks[id].name||'學員'))}</option>`).join('');$('whoSel').value=viewId;
-          $('whoBox').style.display=ids.length>1?'flex':'none';
-        }else{
-          const d=await fs.getDoc(fs.doc(fb.db,'checkins',u.uid));if(me!==u)return;
-          allChecks[u.uid]=(d.exists()&&d.data())||{};
-        }
+        const d=await fs.getDoc(fs.doc(fb.db,'checkins',u.uid));if(me!==u)return;
+        allChecks[u.uid]=(d.exists()&&d.data())||{};
         after();
       }catch(e){authErr(e,'讀取簽到紀錄失敗')}
     })();

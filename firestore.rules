@@ -1,22 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 管理者：必須是已驗證的 Google 帳號 Email（要和 config.js 的 ADMIN_EMAILS 一致）
-    function isAdmin() {
-      return request.auth != null
-          && request.auth.token.email_verified == true
-          && request.auth.token.email in ['cpb.yuyu@gmail.com'];
-    }
-    // 寫入內容的基本檢查：uid 必須是自己、名稱是短字串、欄位數量有上限（避免塞爆資料）
+    // 寫入內容的基本檢查：uid 必須是自己、不存名稱、欄位數量有上限（避免塞爆資料）
     function validCheckin(uid) {
       let d = request.resource.data;
       return d.uid == uid
-          && (!('name' in d) || (d.name is string && d.name.size() <= 100))
+          && !('name' in d)
           && d.keys().size() <= 2000;
     }
-    // 每個人只能讀寫自己的簽到文件 checkins/{自己的 uid}；管理者可以讀所有人的
+    // 每個人只能讀寫自己的簽到文件 checkins/{自己的 uid}，沒有任何例外（包括網站維護者）
     match /checkins/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow read: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid && validCheckin(uid);
       allow delete: if false;
     }
