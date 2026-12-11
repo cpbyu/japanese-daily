@@ -73,6 +73,7 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
     <div style="border-top:1px solid var(--line);margin:6px 4px"></div>
     <a href="#" id="authLink">用 Google 登入</a>
     <a href="privacy.html" style="font-weight:400;font-size:14px">隱私權說明</a>
+    <div style="font-size:12px;color:var(--mute);padding:4px 14px">網站版本 2026-12-11b</div>
   </nav>
 </div></header>
 
@@ -381,11 +382,17 @@ function check(id){
 }
 function rerender(id){if(id==='newsQuiz')renderNews();else renderVocab()}
 const qkey=id=>id==='newsQuiz'?sel:'v_'+sel;
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),ms))]);
+function errText(e){const c=(e&&e.code)||'';
+  if(c==='permission-denied')return '資料庫拒絕寫入。可能還在用舊版網頁：請完全關掉網站（從主畫面打開的也要從多工畫面滑掉）再重新打開。（permission-denied）';
+  if(c==='timeout')return '連線逾時，請確認網路後再試一次。（timeout）';
+  if(c==='unauthenticated')return '登入已過期，請登出後重新登入。（unauthenticated）';
+  return '請稍後再試一次。'+(c?`（${c}）`:(e&&e.message?`（${String(e.message).slice(0,80)}）`:''));}
 const dtimer={};
 function touch(id){const S=st[id];S.touched=true;if(!me||!fb)return;clearTimeout(dtimer[id]);const box=$(id),key=qkey(id),uid=me.uid;
   box.querySelector('.saved').textContent='儲存中…';
   dtimer[id]=setTimeout(async()=>{const d={picks:S.picks.map(v=>v===undefined?null:v),writes:S.writes,selfs:S.selfs,shown:S.shown,at:Date.now()};
-    try{await fb.setDoc(fb.doc(fb.db,'checkins',uid),{uid,name:fb.deleteField(),['d_'+key]:d},{merge:true});allChecks[uid]={...(allChecks[uid]||{}),['d_'+key]:d};box.querySelector('.saved').textContent='已自動儲存'}catch(e){box.querySelector('.saved').textContent='自動儲存失敗，請檢查網路'}},800)}
+    try{await withTimeout(fb.setDoc(fb.doc(fb.db,'checkins',uid),{uid,name:fb.deleteField(),['d_'+key]:d},{merge:true}),15000);allChecks[uid]={...(allChecks[uid]||{}),['d_'+key]:d};box.querySelector('.saved').textContent='已自動儲存'}catch(e){box.querySelector('.saved').textContent='自動儲存失敗：'+errText(e)}},800)}
 let mediaRec=null,recog=null;
 async function toggleMic(id,i){
   const S=st[id];
@@ -421,10 +428,10 @@ async function submit(id){
   box.querySelector('.go').disabled=true;box.querySelector('.result').textContent='簽到中…';
   try{
     clearTimeout(dtimer[id]);
-    await fb.setDoc(fb.doc(fb.db,'checkins',me.uid),{uid:me.uid,name:fb.deleteField(),[key]:r,['d_'+key]:fb.deleteField()},{merge:true});
+    await withTimeout(fb.setDoc(fb.doc(fb.db,'checkins',me.uid),{uid:me.uid,name:fb.deleteField(),[key]:r,['d_'+key]:fb.deleteField()},{merge:true}),15000);
     const mine={...(allChecks[me.uid]||{}),[key]:r};delete mine['d_'+key];allChecks[me.uid]=mine;
     st[id]=blank();render();rerender(id);$(id==='newsQuiz'?'newsQuizTitle':'vocabQuizTitle').scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(err){box.querySelector('.result').textContent='簽到沒有成功，請稍後再按一次。';box.querySelector('.go').disabled=false;authErr(err,'簽到失敗')}
+  }catch(err){box.querySelector('.result').textContent='簽到沒有成功：'+errText(err);box.querySelector('.go').disabled=false}
 }
 
 /* ---------- word bank ---------- */
@@ -521,7 +528,11 @@ async function initFirebase(){
 /* ---------- start ---------- */
 $('newsBox').style.display='none';$('vocabBox').style.display='none';$('newsEmpty').style.display='block';$('vocabEmpty').style.display='block';$('newsEmpty').textContent=$('vocabEmpty').textContent='講義載入中…';
 initFirebase().catch(e=>{fbLoading=false;authUI();authErr(e,'登入功能載入失敗')});
-if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
+}
 (async()=>{
   try{idx=await getJSON('data/index.json')}catch(e){$('status').textContent='讀取講義清單失敗，請稍後重新整理。';return}
   const ks=Object.keys(idx.days||{}).sort();

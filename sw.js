@@ -1,5 +1,5 @@
 // 離線快取：網頁與講義一律先抓最新版，網路慢或離線才用快取；Firebase 程式與圖示用快取。
-const VERSION = 'jd-v4';
+const VERSION = 'jd-v5';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const FIREBASE = 'https://www.gstatic.com/firebasejs/';
 
