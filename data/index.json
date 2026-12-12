@@ -173,6 +173,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-12": {
+   "news": {
+    "title_ja": "お{正月|しょうがつ}の{門松|かどまつ}づくりが{盛|さか}ん　{福岡|ふくおか}・みやこ{町|まち}",
+    "title_zh": "福岡縣みやこ町新年門松製作正熱絡"
+   },
+   "words": [
+    {
+     "word": "片付ける",
+     "reading": "かたづける",
+     "meaning_zh": "整理、收拾",
+     "cat": "動詞"
+    },
+    {
+     "word": "磨く",
+     "reading": "みがく",
+     "meaning_zh": "刷、擦亮",
+     "cat": "動詞"
+    },
+    {
+     "word": "集まる",
+     "reading": "あつまる",
+     "meaning_zh": "聚集、集合",
+     "cat": "動詞"
+    },
+    {
+     "word": "忙しい",
+     "reading": "いそがしい",
+     "meaning_zh": "忙碌的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "汚い",
+     "reading": "きたない",
+     "meaning_zh": "髒的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "明るい",
+     "reading": "あかるい",
+     "meaning_zh": "明亮的、開朗的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "賑やか",
+     "reading": "にぎやか",
+     "meaning_zh": "熱鬧的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "きれい",
+     "reading": "きれい",
+     "meaning_zh": "漂亮的、乾淨的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "丁寧",
+     "reading": "ていねい",
+     "meaning_zh": "仔細的、有禮貌的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "カレンダー",
+     "reading": "カレンダー",
+     "meaning_zh": "月曆、日曆",
+     "cat": "片假名"
+    },
+    {
+     "word": "ケーキ",
+     "reading": "ケーキ",
+     "meaning_zh": "蛋糕",
+     "cat": "片假名"
+    },
+    {
+     "word": "パーティー",
+     "reading": "パーティー",
+     "meaning_zh": "派對、聚會",
+     "cat": "片假名"
+    },
+    {
+     "word": "もっと",
+     "reading": "もっと",
+     "meaning_zh": "更、更加",
+     "cat": "副詞"
+    },
+    {
+     "word": "ちょうど",
+     "reading": "ちょうど",
+     "meaning_zh": "正好、剛好",
+     "cat": "副詞"
+    },
+    {
+     "word": "きっと",
+     "reading": "きっと",
+     "meaning_zh": "一定、肯定",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
