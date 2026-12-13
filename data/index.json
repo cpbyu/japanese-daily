@@ -271,6 +271,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-13": {
+   "news": {
+    "title_ja": "{親子|おやこ}でなめこ{収穫|しゅうかく}{体験|たいけん}　{山形|やまがた}・{鮭川村|さけがわむら}",
+    "title_zh": "山形縣鮭川村 親子體驗採收滑菇"
+   },
+   "words": [
+    {
+     "word": "選ぶ",
+     "reading": "えらぶ",
+     "meaning_zh": "選擇、挑選",
+     "cat": "動詞"
+    },
+    {
+     "word": "焼く",
+     "reading": "やく",
+     "meaning_zh": "烤、煎、燒",
+     "cat": "動詞"
+    },
+    {
+     "word": "着る",
+     "reading": "きる",
+     "meaning_zh": "穿（上衣、衣服）",
+     "cat": "動詞"
+    },
+    {
+     "word": "柔らかい",
+     "reading": "やわらかい",
+     "meaning_zh": "柔軟的、軟的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "甘い",
+     "reading": "あまい",
+     "meaning_zh": "甜的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "熱い",
+     "reading": "あつい",
+     "meaning_zh": "（物體）熱的、燙的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "簡単",
+     "reading": "かんたん",
+     "meaning_zh": "簡單的、容易的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "上手",
+     "reading": "じょうず",
+     "meaning_zh": "擅長的、很會",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "元気",
+     "reading": "げんき",
+     "meaning_zh": "有精神的、健康的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "マフラー",
+     "reading": "マフラー",
+     "meaning_zh": "圍巾",
+     "cat": "片假名"
+    },
+    {
+     "word": "スキー",
+     "reading": "スキー",
+     "meaning_zh": "滑雪",
+     "cat": "片假名"
+    },
+    {
+     "word": "レストラン",
+     "reading": "レストラン",
+     "meaning_zh": "餐廳",
+     "cat": "片假名"
+    },
+    {
+     "word": "たくさん",
+     "reading": "たくさん",
+     "meaning_zh": "很多、大量地",
+     "cat": "副詞"
+    },
+    {
+     "word": "すぐ",
+     "reading": "すぐ",
+     "meaning_zh": "馬上、立刻",
+     "cat": "副詞"
+    },
+    {
+     "word": "初めて",
+     "reading": "はじめて",
+     "meaning_zh": "第一次、初次",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
