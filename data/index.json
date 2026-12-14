@@ -369,6 +369,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-14": {
+   "news": {
+    "title_ja": "イルミネーションが{点灯|てんとう}　「{静岡|しずおか}クリスマスマーケット2026」",
+    "title_zh": "「靜岡聖誕市集2026」點亮燈飾"
+   },
+   "words": [
+    {
+     "word": "待つ",
+     "reading": "まつ",
+     "meaning_zh": "等、等待",
+     "cat": "動詞"
+    },
+    {
+     "word": "送る",
+     "reading": "おくる",
+     "meaning_zh": "寄、送",
+     "cat": "動詞"
+    },
+    {
+     "word": "急ぐ",
+     "reading": "いそぐ",
+     "meaning_zh": "趕快、急忙",
+     "cat": "動詞"
+    },
+    {
+     "word": "眠い",
+     "reading": "ねむい",
+     "meaning_zh": "想睡的、睏的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "美しい",
+     "reading": "うつくしい",
+     "meaning_zh": "美麗的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "嬉しい",
+     "reading": "うれしい",
+     "meaning_zh": "高興的、開心的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "暇",
+     "reading": "ひま",
+     "meaning_zh": "空閒、有空",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "大変",
+     "reading": "たいへん",
+     "meaning_zh": "辛苦、不得了",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "素敵",
+     "reading": "すてき",
+     "meaning_zh": "很棒的、漂亮的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "クリスマス",
+     "reading": "クリスマス",
+     "meaning_zh": "聖誕節",
+     "cat": "片假名"
+    },
+    {
+     "word": "チケット",
+     "reading": "チケット",
+     "meaning_zh": "票、入場券",
+     "cat": "片假名"
+    },
+    {
+     "word": "カメラ",
+     "reading": "カメラ",
+     "meaning_zh": "相機",
+     "cat": "片假名"
+    },
+    {
+     "word": "ずっと",
+     "reading": "ずっと",
+     "meaning_zh": "一直、始終",
+     "cat": "副詞"
+    },
+    {
+     "word": "よく",
+     "reading": "よく",
+     "meaning_zh": "常常；好好地",
+     "cat": "副詞"
+    },
+    {
+     "word": "そろそろ",
+     "reading": "そろそろ",
+     "meaning_zh": "差不多該…了",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
