@@ -467,6 +467,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-15": {
+   "news": {
+    "title_ja": "{地元|じもと}{食材|しょくざい}「ちゃんこ{鍋|なべ}レシピ」コンテスト　{広島|ひろしま} {竹原|たけはら}",
+    "title_zh": "廣島竹原市舉辦使用在地食材的「相撲火鍋食譜」比賽"
+   },
+   "words": [
+    {
+     "word": "脱ぐ",
+     "reading": "ぬぐ",
+     "meaning_zh": "脫（衣服、鞋子）",
+     "cat": "動詞"
+    },
+    {
+     "word": "引く",
+     "reading": "ひく",
+     "meaning_zh": "拉；（風邪を引く）感冒",
+     "cat": "動詞"
+    },
+    {
+     "word": "吹く",
+     "reading": "ふく",
+     "meaning_zh": "（風）吹；吹氣",
+     "cat": "動詞"
+    },
+    {
+     "word": "痛い",
+     "reading": "いたい",
+     "meaning_zh": "痛的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "辛い",
+     "reading": "からい",
+     "meaning_zh": "辣的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "早い",
+     "reading": "はやい",
+     "meaning_zh": "早的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "好き",
+     "reading": "すき",
+     "meaning_zh": "喜歡的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "嫌い",
+     "reading": "きらい",
+     "meaning_zh": "討厭的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "心配",
+     "reading": "しんぱい",
+     "meaning_zh": "擔心的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "ニュース",
+     "reading": "ニュース",
+     "meaning_zh": "新聞、消息",
+     "cat": "片假名"
+    },
+    {
+     "word": "スプーン",
+     "reading": "スプーン",
+     "meaning_zh": "湯匙",
+     "cat": "片假名"
+    },
+    {
+     "word": "スリッパ",
+     "reading": "スリッパ",
+     "meaning_zh": "拖鞋（室內鞋）",
+     "cat": "片假名"
+    },
+    {
+     "word": "いつも",
+     "reading": "いつも",
+     "meaning_zh": "總是、平常",
+     "cat": "副詞"
+    },
+    {
+     "word": "ちょっと",
+     "reading": "ちょっと",
+     "meaning_zh": "一點點、稍微",
+     "cat": "副詞"
+    },
+    {
+     "word": "必ず",
+     "reading": "かならず",
+     "meaning_zh": "一定、必定",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
