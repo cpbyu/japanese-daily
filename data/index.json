@@ -565,6 +565,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-16": {
+   "news": {
+    "title_ja": "{伊豆沼|いずぬま}で{冬|ふゆ}の{鳥|とり}「マガン」を{見|み}るツアー　{宮城|みやぎ}・{登米市|とめし}",
+    "title_zh": "在伊豆沼觀察冬候鳥「白額雁」的賞鳥團　宮城縣登米市"
+   },
+   "words": [
+    {
+     "word": "乗る",
+     "reading": "のる",
+     "meaning_zh": "搭乘、騎",
+     "cat": "動詞"
+    },
+    {
+     "word": "閉める",
+     "reading": "しめる",
+     "meaning_zh": "關上（門、窗等）",
+     "cat": "動詞"
+    },
+    {
+     "word": "借りる",
+     "reading": "かりる",
+     "meaning_zh": "借（入）",
+     "cat": "動詞"
+    },
+    {
+     "word": "広い",
+     "reading": "ひろい",
+     "meaning_zh": "寬廣的、寬敞的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "高い",
+     "reading": "たかい",
+     "meaning_zh": "高的；貴的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "楽しい",
+     "reading": "たのしい",
+     "meaning_zh": "愉快的、開心的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "必要",
+     "reading": "ひつよう",
+     "meaning_zh": "必要的、需要的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "親切",
+     "reading": "しんせつ",
+     "meaning_zh": "親切的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "不便",
+     "reading": "ふべん",
+     "meaning_zh": "不方便的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "バス",
+     "reading": "バス",
+     "meaning_zh": "公車、巴士",
+     "cat": "片假名"
+    },
+    {
+     "word": "ホテル",
+     "reading": "ホテル",
+     "meaning_zh": "飯店、旅館",
+     "cat": "片假名"
+    },
+    {
+     "word": "ボタン",
+     "reading": "ボタン",
+     "meaning_zh": "鈕扣；按鈕",
+     "cat": "片假名"
+    },
+    {
+     "word": "もう",
+     "reading": "もう",
+     "meaning_zh": "已經",
+     "cat": "副詞"
+    },
+    {
+     "word": "特に",
+     "reading": "とくに",
+     "meaning_zh": "特別、尤其",
+     "cat": "副詞"
+    },
+    {
+     "word": "なるべく",
+     "reading": "なるべく",
+     "meaning_zh": "盡量、儘可能",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
