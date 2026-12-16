@@ -73,7 +73,7 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
     <div style="border-top:1px solid var(--line);margin:6px 4px"></div>
     <a href="#" id="authLink">用 Google 登入</a>
     <a href="privacy.html" style="font-weight:400;font-size:14px">隱私權說明</a>
-    <div style="font-size:12px;color:var(--mute);padding:4px 14px">網站版本 2026-12-11b</div>
+    <div style="font-size:12px;color:var(--mute);padding:4px 14px">網站版本 2026-12-17</div>
   </nav>
 </div></header>
 
@@ -204,7 +204,7 @@ textarea{width:100%;min-height:76px;font:16px/1.6 var(--jpf);padding:10px;border
 .ans .lb{font-size:12px;color:var(--mute);display:block}
 .rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 .rec input{position:absolute;opacity:0;width:1px;height:1px}
-.rec audio{max-width:100%;height:40px}
+.recmsg{font-size:14px;color:var(--mute);margin-top:6px}.recmsg:empty{display:none}.rt{font-variant-numeric:tabular-nums}
 .rec .live{color:var(--shu);font-weight:700}
 .heard{margin-top:8px;font-size:14px}
 .self{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -295,7 +295,7 @@ async function open(k,go){
   renderNews();renderVocab();
 }
 function setPage(p){
-  if(!PAGES[p])p='home';page=p;stopSay();closeMenu();
+  if(!PAGES[p])p='home';page=p;stopSay();stopPlayer();try{mediaRec&&mediaRec.state==='recording'&&mediaRec.stop()}catch(e){}closeMenu();
   $('page-home').classList.toggle('on',p==='home');$('page-lesson').classList.toggle('on',p!=='home');
   document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane-'+p));
   $('dayline').style.display=(p==='news'||p==='vocab')?'flex':'none';
@@ -361,9 +361,11 @@ function renderQuiz(id,qs,done){
     const selfBox=`<div class="self">${['ok','ng'].map((v,n)=>`<button class="chip ${val===v?'on':''}" data-self="${i}" data-v="${v}" ${show?'disabled':''}>${labels[n]}</button>`).join('')}</div>`;
     if(t==='speak'){
       const r=S.rec[i],heard=S.heard[i],revealed=show||r||S.shown[i];
-      const ctrl=show?'':(canRec?`<button class="chip" data-mic="${i}">${S.recording===i?'<span class="live">● 錄音中…按此停止</span>':'開始錄音'}</button>`:`<label class="chip"><input type="file" accept="audio/*" capture="user" data-rec="${i}">錄音</label>`)+`<button class="chip" data-reveal="${i}">先看答案</button>`;
+      const recBtn=canRec?`<button class="chip${S.recording===i?' on':''}" data-mic="${i}">${S.recording===i?'<span class="live">■ 停止錄音</span> <span class="rt" data-rt="${i}">0:00</span>':(r?'● 重新錄音':'● 開始錄音')}</button>`:`<label class="chip"><input type="file" accept="audio/*" capture="user" data-rec="${i}">${r?'● 重新錄音':'● 錄音'}</label>`;
+      const playBtn=r&&S.recording!==i?`<button class="chip${playing===id+':'+i?' on':''}" data-play="${i}">${playing===id+':'+i?'■ 停止播放':'▶ 播放我的錄音'}</button>`:'';
+      const ctrl=show?'':recBtn+playBtn+(revealedNoRec(S,i)?'':`<button class="chip" data-reveal="${i}">先看答案</button>`);
       const heardBox=heard?`<div class="heard">語音辨識聽到：<span class="jp">${esc(heard)}</span>${match(heard,q.ref)?'　<b style="color:var(--ok)">和參考答案相符</b>':''}</div>`:'';
-      return `<div class="q">${head}<div class="rec">${ctrl}${r?`<audio controls src="${r}"></audio>`:''}</div>${heardBox}${revealed?refBox+selfBox:''}</div>`;
+      return `<div class="q">${head}<div class="rec">${ctrl}</div><div class="recmsg" data-recmsg="${i}">${esc(S.recmsg&&S.recmsg[i]||'')}</div>${heardBox}${revealed?refBox+selfBox:''}</div>`;
     }
     const mineTxt=show?`<div class="ans" style="background:transparent;border:1px solid var(--line)"><span><span class="lb">我的回答</span><span class="jp">${esc(wr[i]||'（未作答）')}</span></span></div>`:`<textarea data-w="${i}" placeholder="用日文寫下你的答案">${esc(S.writes[i]||'')}</textarea><div class="rec"><button class="chip" data-reveal="${i}">看參考答案並自評</button></div>`;
     return `<div class="q">${head}${mineTxt}${(show||S.shown[i])?refBox+selfBox:''}</div>`;
@@ -393,18 +395,44 @@ function touch(id){const S=st[id];S.touched=true;if(!me||!fb)return;clearTimeout
   box.querySelector('.saved').textContent='儲存中…';
   dtimer[id]=setTimeout(async()=>{const d={picks:S.picks.map(v=>v===undefined?null:v),writes:S.writes,selfs:S.selfs,shown:S.shown,at:Date.now()};
     try{await withTimeout(fb.setDoc(fb.doc(fb.db,'checkins',uid),{uid,name:fb.deleteField(),['d_'+key]:d},{merge:true}),15000);allChecks[uid]={...(allChecks[uid]||{}),['d_'+key]:d};box.querySelector('.saved').textContent='已自動儲存'}catch(e){box.querySelector('.saved').textContent='自動儲存失敗：'+errText(e)}},800)}
-let mediaRec=null,recog=null;
+let mediaRec=null,recStream=null,recog=null,recTimer=null,playing=null;
+const player=new Audio();player.preload='auto';
+player.onended=player.onpause=()=>{if(playing){const [pid,pi]=playing.split(':');playing=null;updRec(pid,+pi)}};
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function revealedNoRec(S,i){return !!(S.rec[i]||S.shown[i])}
+function recMsg(id,i,t){const S=st[id];S.recmsg=S.recmsg||{};S.recmsg[i]=t;const el=$(id).querySelector(`[data-recmsg="${i}"]`);if(el)el.textContent=t}
+function updRec(id,i){rerender(id)}
+function stopPlayer(){if(playing){try{player.pause()}catch(e){}playing=null}}
+function releaseMic(){try{recStream&&recStream.getTracks().forEach(t=>t.stop())}catch(e){}recStream=null;try{recog&&recog.abort()}catch(e){}recog=null;clearInterval(recTimer);recTimer=null}
+function pickMime(){const c=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'];for(const m of c){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ''}
 async function toggleMic(id,i){
   const S=st[id];
-  if(S.recording===i){try{mediaRec&&mediaRec.stop()}catch(e){}try{recog&&recog.stop()}catch(e){}return}
+  if(S.recording===i){try{mediaRec&&mediaRec.state!=='inactive'&&mediaRec.stop()}catch(e){releaseMic();S.recording=null;rerender(id)}return}
+  if(S.recording!=null){recMsg(id,i,'請先停止另一題的錄音。');return}
+  stopPlayer();stopSay();releaseMic();
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    const chunks=[];mediaRec=new MediaRecorder(stream);
-    mediaRec.ondataavailable=e=>chunks.push(e.data);
-    mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(S.rec[i])URL.revokeObjectURL(S.rec[i]);S.rec[i]=URL.createObjectURL(new Blob(chunks,{type:mediaRec.mimeType||'audio/webm'}));S.recording=null;rerender(id)};
-    if(SR){try{recog=new SR();recog.lang='ja-JP';recog.interimResults=false;recog.onresult=e=>{S.heard[i]=[...e.results].map(r=>r[0].transcript).join('')};recog.onerror=()=>{};recog.start()}catch(e){recog=null}}
-    mediaRec.start();S.recording=i;S.touched=true;rerender(id);
-  }catch(e){note('無法使用麥克風。請在瀏覽器允許麥克風權限，或改按「先看答案」自己練習。')}
+    recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime=pickMime(),chunks=[];
+    mediaRec=mime?new MediaRecorder(recStream,{mimeType:mime}):new MediaRecorder(recStream);
+    mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    mediaRec.onstop=()=>{const type=mediaRec.mimeType||mime||'audio/mp4';releaseMic();S.recording=null;
+      if(chunks.length){if(S.rec[i])URL.revokeObjectURL(S.rec[i]);S.rec[i]=URL.createObjectURL(new Blob(chunks,{type}));recMsg(id,i,'錄好了，可以按「播放我的錄音」聽聽看，不滿意就重新錄音。')}
+      else recMsg(id,i,'沒有錄到聲音，請再試一次。');
+      rerender(id)};
+    // 語音辨識在 iPhone/iPad 上會和錄音搶麥克風，只在其他裝置使用
+    if(SR&&!isIOS){try{recog=new SR();recog.lang='ja-JP';recog.interimResults=false;recog.onresult=e=>{S.heard[i]=[...e.results].map(r=>r[0].transcript).join('')};recog.onerror=()=>{};recog.start()}catch(e){recog=null}}
+    S.heard[i]='';mediaRec.start(250);S.recording=i;S.touched=true;S.recmsg=S.recmsg||{};S.recmsg[i]='';rerender(id);
+    const t0=Date.now();recTimer=setInterval(()=>{const sec=Math.floor((Date.now()-t0)/1000);const el=$(id).querySelector(`[data-rt="${i}"]`);if(el)el.textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;if(sec>=30){try{mediaRec.stop()}catch(e){}}},250);
+  }catch(e){releaseMic();S.recording=null;rerender(id);recMsg(id,i,e&&e.name==='NotAllowedError'?'麥克風權限被拒絕。請到瀏覽器設定允許這個網站使用麥克風，或按「先看答案」自己練習。':'無法使用麥克風，請稍後再試，或按「先看答案」自己練習。')}
+}
+function togglePlay(id,i){
+  const S=st[id],key=id+':'+i;
+  if(playing===key){stopPlayer();rerender(id);return}
+  stopPlayer();stopSay();
+  if(!S.rec[i])return;
+  player.src=S.rec[i];playing=key;
+  const p=player.play();rerender(id);
+  if(p&&p.catch)p.catch(()=>{playing=null;rerender(id);recMsg(id,i,'無法播放錄音，請再按一次，或重新錄音。')});
 }
 function wireQuiz(id){
   const box=$(id);
@@ -413,11 +441,12 @@ function wireQuiz(id){
     const o=e.target.closest('.opt');
     if(o&&!o.disabled){S.picks[+o.dataset.q]=+o.dataset.o;o.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('pick',x===o));check(id);touch(id);return}
     const m=e.target.closest('[data-mic]');if(m){toggleMic(id,+m.dataset.mic);return}
+    const pl=e.target.closest('[data-play]');if(pl){togglePlay(id,+pl.dataset.play);return}
     const rv=e.target.closest('[data-reveal]');if(rv){S.shown[+rv.dataset.reveal]=1;touch(id);rerender(id);return}
     const sf=e.target.closest('[data-self]');if(sf&&!sf.disabled){S.selfs[+sf.dataset.self]=sf.dataset.v;sf.parentNode.querySelectorAll('[data-self]').forEach(x=>x.classList.toggle('on',x===sf));check(id);touch(id)}
   });
   box.addEventListener('input',e=>{const t=e.target.closest('[data-w]');if(t){st[id].writes[+t.dataset.w]=t.value;check(id);touch(id)}});
-  box.addEventListener('change',e=>{const f=e.target.closest('[data-rec]');if(f&&f.files&&f.files[0]){const i=+f.dataset.rec,S=st[id];if(S.rec[i])URL.revokeObjectURL(S.rec[i]);S.rec[i]=URL.createObjectURL(f.files[0]);rerender(id)}});
+  box.addEventListener('change',e=>{const f=e.target.closest('[data-rec]');if(f&&f.files&&f.files[0]){const i=+f.dataset.rec,S=st[id];if(S.rec[i])URL.revokeObjectURL(S.rec[i]);S.rec[i]=URL.createObjectURL(f.files[0]);S.touched=true;rerender(id);recMsg(id,i,'錄好了，可以按「播放我的錄音」聽聽看，不滿意就重新錄音。')}});
   box.querySelector('.go').addEventListener('click',()=>submit(id));
 }
 async function submit(id){
