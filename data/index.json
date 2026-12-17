@@ -663,6 +663,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-17": {
+   "news": {
+    "title_ja": "{大阪|おおさか}・{海遊館|かいゆうかん}の{大|おお}きな{水槽|すいそう}に「サンタダイバー」",
+    "title_zh": "大阪海遊館的巨大水槽出現「聖誕老人潛水員」"
+   },
+   "words": [
+    {
+     "word": "捨てる",
+     "reading": "すてる",
+     "meaning_zh": "丟掉、扔掉",
+     "cat": "動詞"
+    },
+    {
+     "word": "手伝う",
+     "reading": "てつだう",
+     "meaning_zh": "幫忙",
+     "cat": "動詞"
+    },
+    {
+     "word": "忘れる",
+     "reading": "わすれる",
+     "meaning_zh": "忘記、忘了帶",
+     "cat": "動詞"
+    },
+    {
+     "word": "新しい",
+     "reading": "あたらしい",
+     "meaning_zh": "新的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "強い",
+     "reading": "つよい",
+     "meaning_zh": "強的、強烈的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "危ない",
+     "reading": "あぶない",
+     "meaning_zh": "危險的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "特別",
+     "reading": "とくべつ",
+     "meaning_zh": "特別的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "丈夫",
+     "reading": "じょうぶ",
+     "meaning_zh": "堅固耐用的；健壯的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "無理",
+     "reading": "むり",
+     "meaning_zh": "辦不到的、勉強的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "エアコン",
+     "reading": "エアコン",
+     "meaning_zh": "空調、冷暖氣",
+     "cat": "片假名"
+    },
+    {
+     "word": "テーブル",
+     "reading": "テーブル",
+     "meaning_zh": "桌子、餐桌",
+     "cat": "片假名"
+    },
+    {
+     "word": "タオル",
+     "reading": "タオル",
+     "meaning_zh": "毛巾",
+     "cat": "片假名"
+    },
+    {
+     "word": "あまり",
+     "reading": "あまり",
+     "meaning_zh": "（後接否定）不太～",
+     "cat": "副詞"
+    },
+    {
+     "word": "やっと",
+     "reading": "やっと",
+     "meaning_zh": "終於、好不容易",
+     "cat": "副詞"
+    },
+    {
+     "word": "ぜひ",
+     "reading": "ぜひ",
+     "meaning_zh": "務必、一定",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
