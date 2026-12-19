@@ -859,6 +859,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-19": {
+   "news": {
+    "title_ja": "{大|おお}きな{招|まね}き{猫|ねこ}の「すす{払|はら}い」　{愛知|あいち}・{常滑市|とこなめし}",
+    "title_zh": "巨大招財貓的年末除塵　愛知縣常滑市"
+   },
+   "words": [
+    {
+     "word": "着く",
+     "reading": "つく",
+     "meaning_zh": "到達、抵達",
+     "cat": "動詞"
+    },
+    {
+     "word": "払う",
+     "reading": "はらう",
+     "meaning_zh": "付（錢）",
+     "cat": "動詞"
+    },
+    {
+     "word": "探す",
+     "reading": "さがす",
+     "meaning_zh": "尋找",
+     "cat": "動詞"
+    },
+    {
+     "word": "若い",
+     "reading": "わかい",
+     "meaning_zh": "年輕的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "薄い",
+     "reading": "うすい",
+     "meaning_zh": "薄的；（味道、顏色）淡的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "少ない",
+     "reading": "すくない",
+     "meaning_zh": "少的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "残念",
+     "reading": "ざんねん",
+     "meaning_zh": "可惜、遺憾",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "十分",
+     "reading": "じゅうぶん",
+     "meaning_zh": "充分、足夠",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "下手",
+     "reading": "へた",
+     "meaning_zh": "不擅長、笨拙",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "コーヒー",
+     "reading": "コーヒー",
+     "meaning_zh": "咖啡",
+     "cat": "片假名"
+    },
+    {
+     "word": "ドア",
+     "reading": "ドア",
+     "meaning_zh": "門",
+     "cat": "片假名"
+    },
+    {
+     "word": "ゲーム",
+     "reading": "ゲーム",
+     "meaning_zh": "遊戲",
+     "cat": "片假名"
+    },
+    {
+     "word": "とても",
+     "reading": "とても",
+     "meaning_zh": "非常、很",
+     "cat": "副詞"
+    },
+    {
+     "word": "はっきり",
+     "reading": "はっきり",
+     "meaning_zh": "清楚地、明確地",
+     "cat": "副詞"
+    },
+    {
+     "word": "しっかり",
+     "reading": "しっかり",
+     "meaning_zh": "牢牢地；好好地、確實地",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
