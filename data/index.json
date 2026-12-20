@@ -957,6 +957,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-20": {
+   "news": {
+    "title_ja": "カピバラの{温泉|おんせん}が「かぼす{湯|ゆ}」に　{大分|おおいた}・{別府市|べっぷし}",
+    "title_zh": "水豚溫泉變身「臭橙（かぼす）湯」　大分縣別府市"
+   },
+   "words": [
+    {
+     "word": "起きる",
+     "reading": "おきる",
+     "meaning_zh": "起床、醒來",
+     "cat": "動詞"
+    },
+    {
+     "word": "泊まる",
+     "reading": "とまる",
+     "meaning_zh": "住宿、過夜",
+     "cat": "動詞"
+    },
+    {
+     "word": "切る",
+     "reading": "きる",
+     "meaning_zh": "切、剪",
+     "cat": "動詞"
+    },
+    {
+     "word": "近い",
+     "reading": "ちかい",
+     "meaning_zh": "近的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "優しい",
+     "reading": "やさしい",
+     "meaning_zh": "溫柔的、體貼的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "苦い",
+     "reading": "にがい",
+     "meaning_zh": "苦的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "苦手",
+     "reading": "にがて",
+     "meaning_zh": "不擅長的、怕的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "大事",
+     "reading": "だいじ",
+     "meaning_zh": "重要的、珍惜的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "変",
+     "reading": "へん",
+     "meaning_zh": "奇怪的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "シャワー",
+     "reading": "シャワー",
+     "meaning_zh": "淋浴",
+     "cat": "片假名"
+    },
+    {
+     "word": "ジュース",
+     "reading": "ジュース",
+     "meaning_zh": "果汁",
+     "cat": "片假名"
+    },
+    {
+     "word": "サイズ",
+     "reading": "サイズ",
+     "meaning_zh": "尺寸",
+     "cat": "片假名"
+    },
+    {
+     "word": "一緒に",
+     "reading": "いっしょに",
+     "meaning_zh": "一起",
+     "cat": "副詞"
+    },
+    {
+     "word": "もちろん",
+     "reading": "もちろん",
+     "meaning_zh": "當然",
+     "cat": "副詞"
+    },
+    {
+     "word": "急に",
+     "reading": "きゅうに",
+     "meaning_zh": "突然",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
