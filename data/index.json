@@ -1055,6 +1055,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-21": {
+   "news": {
+    "title_ja": "{関東甲信|かんとうこうしん} {雪|ゆき}のピーク{過|す}ぎるも {路面凍結|ろめんとうけつ}などに{注意|ちゅうい}",
+    "title_zh": "關東甲信降雪高峰已過，仍須注意路面結冰"
+   },
+   "words": [
+    {
+     "word": "歩く",
+     "reading": "あるく",
+     "meaning_zh": "走路、步行",
+     "cat": "動詞"
+    },
+    {
+     "word": "降りる",
+     "reading": "おりる",
+     "meaning_zh": "下（車）、下來",
+     "cat": "動詞"
+    },
+    {
+     "word": "曲がる",
+     "reading": "まがる",
+     "meaning_zh": "轉彎",
+     "cat": "動詞"
+    },
+    {
+     "word": "白い",
+     "reading": "しろい",
+     "meaning_zh": "白色的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "深い",
+     "reading": "ふかい",
+     "meaning_zh": "深的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "怖い",
+     "reading": "こわい",
+     "meaning_zh": "可怕的、害怕",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "危険",
+     "reading": "きけん",
+     "meaning_zh": "危險的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "安心",
+     "reading": "あんしん",
+     "meaning_zh": "安心、放心",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "立派",
+     "reading": "りっぱ",
+     "meaning_zh": "出色的、氣派的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "タクシー",
+     "reading": "タクシー",
+     "meaning_zh": "計程車",
+     "cat": "片假名"
+    },
+    {
+     "word": "ブーツ",
+     "reading": "ブーツ",
+     "meaning_zh": "靴子",
+     "cat": "片假名"
+    },
+    {
+     "word": "ポケット",
+     "reading": "ポケット",
+     "meaning_zh": "口袋",
+     "cat": "片假名"
+    },
+    {
+     "word": "少し",
+     "reading": "すこし",
+     "meaning_zh": "一點點、稍微",
+     "cat": "副詞"
+    },
+    {
+     "word": "なかなか",
+     "reading": "なかなか",
+     "meaning_zh": "相當；（後接否定）怎麼也不…",
+     "cat": "副詞"
+    },
+    {
+     "word": "ほとんど",
+     "reading": "ほとんど",
+     "meaning_zh": "幾乎、大部分",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
