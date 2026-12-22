@@ -1153,6 +1153,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-22": {
+   "news": {
+    "title_ja": "{安来|やすぎ}　{足立美術館|あだちびじゅつかん}で{大|おお}きな{門松|かどまつ}{飾|かざ}りつけ　{島根|しまね}",
+    "title_zh": "島根縣安來市足立美術館裝飾巨大門松"
+   },
+   "words": [
+    {
+     "word": "迎える",
+     "reading": "むかえる",
+     "meaning_zh": "迎接",
+     "cat": "動詞"
+    },
+    {
+     "word": "祝う",
+     "reading": "いわう",
+     "meaning_zh": "慶祝、祝賀",
+     "cat": "動詞"
+    },
+    {
+     "word": "願う",
+     "reading": "ねがう",
+     "meaning_zh": "希望、祈求",
+     "cat": "動詞"
+    },
+    {
+     "word": "暖かい",
+     "reading": "あたたかい",
+     "meaning_zh": "溫暖的、暖和的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "珍しい",
+     "reading": "めずらしい",
+     "meaning_zh": "罕見的、稀奇的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "細い",
+     "reading": "ほそい",
+     "meaning_zh": "細的、窄的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "幸せ",
+     "reading": "しあわせ",
+     "meaning_zh": "幸福的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "確か",
+     "reading": "たしか",
+     "meaning_zh": "確實的、可靠的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "楽",
+     "reading": "らく",
+     "meaning_zh": "輕鬆的、舒服的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "カード",
+     "reading": "カード",
+     "meaning_zh": "卡片",
+     "cat": "片假名"
+    },
+    {
+     "word": "デパート",
+     "reading": "デパート",
+     "meaning_zh": "百貨公司",
+     "cat": "片假名"
+    },
+    {
+     "word": "セール",
+     "reading": "セール",
+     "meaning_zh": "特價、拍賣",
+     "cat": "片假名"
+    },
+    {
+     "word": "また",
+     "reading": "また",
+     "meaning_zh": "又、再",
+     "cat": "副詞"
+    },
+    {
+     "word": "すっかり",
+     "reading": "すっかり",
+     "meaning_zh": "完全、徹底",
+     "cat": "副詞"
+    },
+    {
+     "word": "きちんと",
+     "reading": "きちんと",
+     "meaning_zh": "整齊地、好好地",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
