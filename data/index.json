@@ -1251,6 +1251,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-23": {
+   "news": {
+    "title_ja": "{冬至|とうじ}に「かぼちゃ」ふるまい{無病息災|むびょうそくさい}{願|ねが}う　{京都|きょうと}　{寂光院|じゃっこういん}",
+    "title_zh": "冬至分送南瓜、祈求無病無災　京都寂光院"
+   },
+   "words": [
+    {
+     "word": "冷える",
+     "reading": "ひえる",
+     "meaning_zh": "變冷、變涼",
+     "cat": "動詞"
+    },
+    {
+     "word": "煮る",
+     "reading": "にる",
+     "meaning_zh": "煮、燉",
+     "cat": "動詞"
+    },
+    {
+     "word": "配る",
+     "reading": "くばる",
+     "meaning_zh": "分發、發送",
+     "cat": "動詞"
+    },
+    {
+     "word": "丸い",
+     "reading": "まるい",
+     "meaning_zh": "圓的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "黄色い",
+     "reading": "きいろい",
+     "meaning_zh": "黃色的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "硬い",
+     "reading": "かたい",
+     "meaning_zh": "硬的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "健康",
+     "reading": "けんこう",
+     "meaning_zh": "健康的；健康",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "色々",
+     "reading": "いろいろ",
+     "meaning_zh": "各式各樣的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "熱心",
+     "reading": "ねっしん",
+     "meaning_zh": "熱心的、認真投入的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "サラダ",
+     "reading": "サラダ",
+     "meaning_zh": "沙拉",
+     "cat": "片假名"
+    },
+    {
+     "word": "カレー",
+     "reading": "カレー",
+     "meaning_zh": "咖哩",
+     "cat": "片假名"
+    },
+    {
+     "word": "ナイフ",
+     "reading": "ナイフ",
+     "meaning_zh": "刀子、餐刀",
+     "cat": "片假名"
+    },
+    {
+     "word": "いっぱい",
+     "reading": "いっぱい",
+     "meaning_zh": "滿滿地、很多",
+     "cat": "副詞"
+    },
+    {
+     "word": "やっぱり",
+     "reading": "やっぱり",
+     "meaning_zh": "果然；還是",
+     "cat": "副詞"
+    },
+    {
+     "word": "さっき",
+     "reading": "さっき",
+     "meaning_zh": "剛才",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
