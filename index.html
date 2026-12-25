@@ -73,7 +73,7 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
     <div style="border-top:1px solid var(--line);margin:6px 4px"></div>
     <a href="#" id="authLink">用 Google 登入</a>
     <a href="privacy.html" style="font-weight:400;font-size:14px">隱私權說明</a>
-    <div style="font-size:12px;color:var(--mute);padding:4px 14px">網站版本 2026-12-17</div>
+    <div style="font-size:12px;color:var(--mute);padding:4px 14px">網站版本 2026-12-25</div>
   </nav>
 </div></header>
 
@@ -164,6 +164,12 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
 .cath{font:700 16px/1.3 var(--jpf);color:var(--shu);margin:10px 0 -4px}
 .saved{font-size:13px;color:var(--mute);font-weight:400}
 .ex{margin:8px 0 0;padding-left:1.2em}.ex li{margin-bottom:8px}.ex .row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.ex .z{display:block;color:var(--mute);font-size:14px}
+.tag.vt{background:transparent;color:var(--ai);border:1px solid var(--ai)}
+.rel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.rel .k{font-size:13px;color:var(--shu);font-weight:700}.rel .w{font:700 20px/1.3 var(--jpf)}.rel .m{color:var(--mute);font-size:14px}
+.rel .d{font-size:12px;border-radius:6px;padding:1px 7px;background:color-mix(in srgb,var(--ok) 15%,var(--paper));color:var(--ok)}
+.rel .d.new{background:color-mix(in srgb,var(--shu) 12%,var(--paper));color:var(--shu)}
+.cmp{flex-basis:100%;display:grid;gap:4px;font-size:16px;margin-top:2px}.cmp b.pt{color:var(--shu)}
 </style>
 <section class="pane" id="pane-vocab">
   <div id="vocabEmpty" class="card empty-pane" style="display:none">這一天沒有單字背誦。</div>
@@ -312,8 +318,23 @@ $('menu').addEventListener('click',e=>{const a=e.target.closest('a[data-pg]');if
 addEventListener('hashchange',()=>setPage(location.hash.slice(1)));
 
 /* ---------- lesson rendering ---------- */
+/* 相反詞與自他動詞（antonym / pair / vt 欄位，舊講義沒有就不顯示） */
+const VT=['自動詞','他動詞'];
+function learnedOn(w){for(const k of Object.keys(idx.days).sort())if((idx.days[k].words||[]).some(x=>x.word===w))return k;return ''}
+function markP(s,p){let d=0;s=String(s||'');for(let i=0;i<s.length;i++){const c=s[i];if(c==='{')d++;else if(c==='}')d--;else if(!d&&c===p)return s.slice(0,i)+'\u0001'+p+'\u0002'+s.slice(i+1)}return s}
+const pfuri=(s,vt)=>furi(vt===VT[1]?markP(s,'を'):vt===VT[0]?markP(s,'が'):s).replace(/\u0001/g,'<b class="pt">').replace(/\u0002/g,'</b>');
+function relRows(v,key){
+  let h='';const a=v.antonym;
+  if(a&&a.word){const d=learnedOn(a.word);
+    h+=`<div class="rel"><span class="k">↔ 相反詞</span><span class="w jp">${esc(a.word)}</span><span class="vr jp">${esc(a.reading)}</span>${sb(key+'-a',[a.reading||plain(a.word)])}<span class="m">${esc(a.meaning_zh)}</span>${d?`<span class="d">${+d.slice(5,7)}/${+d.slice(8)} 學過</span>`:'<span class="d new">新</span>'}</div>`}
+  const p=v.pair;
+  if(p&&p.word){const ex=p.ex||[];
+    h+=`<div class="rel"><span class="k">⇄ 自他對</span><span class="w jp">${esc(p.word)}</span><span class="vr jp">${esc(p.reading)}</span>${sb(key+'-p',[p.reading||plain(p.word)])}${VT.includes(p.vt)?`<span class="tag vt">${esc(p.vt)}</span>`:''}<span class="m">${esc(p.meaning_zh)}</span>${ex.length?`<span class="cmp jp">${ex.map((e,j)=>`<span>${pfuri(e.ja,j?p.vt:v.vt)}<span class="m">　${esc(e.zh)}</span></span>`).join('')}</span>`:''}</div>`}
+  return h;
+}
 function wordCard(v,key,showCat){
-  return `<div class="v"><div class="vh"><span class="vw jp">${esc(v.word)}</span>${sb(key,[v.reading||plain(v.word)])}<span class="vr jp">${esc(v.reading)}</span>${showCat&&v.cat?`<span class="tag cat">${esc(v.cat)}</span>`:''}<span class="tag">${esc(v.level)}</span><span class="vr">${esc(v.pos)}</span></div><div class="vd"><span class="jp">${furi(v.explain_ja)}</span><b>${esc(v.meaning_zh)}</b></div><ol class="ex">${(v.examples||[]).map((e,j)=>`<li><span class="row"><span class="jp">${furi(e.ja)}</span>${sb(key+'-'+j,[plain(e.ja)])}</span><span class="z"><button class="tr" data-tr>點一下看翻譯</button><span class="zt" data-tr hidden>${esc(e.zh)}</span></span></li>`).join('')}</ol></div>`;
+  const pos=VT.includes(v.vt)?`<span class="tag vt">${esc(v.vt)}</span>`:`<span class="vr">${esc(v.pos)}</span>`;
+  return `<div class="v"><div class="vh"><span class="vw jp">${esc(v.word)}</span>${sb(key,[v.reading||plain(v.word)])}<span class="vr jp">${esc(v.reading)}</span>${showCat&&v.cat?`<span class="tag cat">${esc(v.cat)}</span>`:''}<span class="tag">${esc(v.level)}</span>${pos}</div><div class="vd"><span class="jp">${furi(v.explain_ja)}</span><b>${esc(v.meaning_zh)}</b></div>${relRows(v,key)}<ol class="ex">${(v.examples||[]).map((e,j)=>`<li><span class="row"><span class="jp">${furi(e.ja)}</span>${sb(key+'-'+j,[plain(e.ja)])}</span><span class="z"><button class="tr" data-tr>點一下看翻譯</button><span class="zt" data-tr hidden>${esc(e.zh)}</span></span></li>`).join('')}</ol></div>`;
 }
 function renderNews(){
   const L=lessons[sel];$('newsEmpty').style.display=L?'none':'block';$('newsBox').style.display=L?'block':'none';if(!L)return;

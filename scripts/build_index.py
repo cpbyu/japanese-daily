@@ -42,6 +42,33 @@ def check_words(f, words, n):
                 err(f, f"單字 {w.get('word')} 缺少 {k}")
         if len(w.get("examples", [])) != 3:
             err(f, f"單字 {w.get('word')} 例句應為 3 句")
+        check_rel(f, w)
+
+
+VT = ("自動詞", "他動詞")
+
+
+def check_rel(f, w):
+    """選填欄位：vt（自動詞／他動詞）、antonym（相反詞）、pair（自他對）。"""
+    name = w.get("word")
+    if "vt" in w and w["vt"] not in VT:
+        err(f, f"單字 {name} 的 vt 必須是 自動詞 或 他動詞")
+    a = w.get("antonym")
+    if a is not None:
+        if not isinstance(a, dict) or not all(a.get(k) for k in ("word", "reading", "meaning_zh")):
+            err(f, f"單字 {name} 的 antonym 需要 word、reading、meaning_zh")
+    p = w.get("pair")
+    if p is not None:
+        if not isinstance(p, dict) or not all(p.get(k) for k in ("word", "reading", "vt", "meaning_zh")):
+            err(f, f"單字 {name} 的 pair 需要 word、reading、vt、meaning_zh、ex")
+        else:
+            if p.get("vt") not in VT:
+                err(f, f"單字 {name} 的 pair.vt 必須是 自動詞 或 他動詞")
+            if w.get("vt") not in VT or p.get("vt") == w.get("vt"):
+                err(f, f"單字 {name} 有 pair 時，本身要有 vt，且和 pair.vt 不同")
+            ex = p.get("ex", [])
+            if len(ex) != 2 or not all(isinstance(e, dict) and e.get("ja") and e.get("zh") for e in ex):
+                err(f, f"單字 {name} 的 pair.ex 應為 2 句（第 1 句用本字、第 2 句用成對的字）")
 
 
 def check_choice(f, q, i):
@@ -90,6 +117,10 @@ for p in sorted((DATA / "vocab").glob("*.json")):
     # 舊格式：每類 1 個（5 個字、10 題）；新格式：每類 3 個（15 個字、20 題）
     per = 3 if len(words) == 15 else 1
     check_words(f, words, 5 * per)
+    if p.stem >= "2026-12-26":
+        for w in words:
+            if w.get("cat") == "動詞" and w.get("vt") not in VT:
+                err(f, f"動詞 {w.get('word')} 缺少 vt（自動詞／他動詞）")
     if [w.get("cat") for w in words] != [c for c in CATS for _ in range(per)]:
         err(f, f"單字類別順序必須是：{'、'.join(CATS)}（每類 {per} 個，依序排列）")
     qs = d.get("quiz", [])
