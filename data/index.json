@@ -1839,6 +1839,104 @@
      "cat": "副詞"
     }
    ]
+  },
+  "2026-12-29": {
+   "news": {
+    "title_ja": "{長野|ながの}の{善光寺|ぜんこうじ}で{年末|ねんまつ}{恒例|こうれい}のすす{払|はら}い",
+    "title_zh": "長野善光寺舉行年末例行的「掃煤」大掃除"
+   },
+   "words": [
+    {
+     "word": "汚れる",
+     "reading": "よごれる",
+     "meaning_zh": "變髒、弄髒（自己變髒）",
+     "cat": "動詞"
+    },
+    {
+     "word": "直す",
+     "reading": "なおす",
+     "meaning_zh": "修理；改正",
+     "cat": "動詞"
+    },
+    {
+     "word": "下がる",
+     "reading": "さがる",
+     "meaning_zh": "下降、降低",
+     "cat": "動詞"
+    },
+    {
+     "word": "黒い",
+     "reading": "くろい",
+     "meaning_zh": "黑色的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "悪い",
+     "reading": "わるい",
+     "meaning_zh": "壞的、不好的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "面白い",
+     "reading": "おもしろい",
+     "meaning_zh": "有趣的",
+     "cat": "い形容詞"
+    },
+    {
+     "word": "邪魔",
+     "reading": "じゃま",
+     "meaning_zh": "礙事、妨礙",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "急",
+     "reading": "きゅう",
+     "meaning_zh": "突然；（坡）陡",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "同じ",
+     "reading": "おなじ",
+     "meaning_zh": "相同的、一樣的",
+     "cat": "な形容詞"
+    },
+    {
+     "word": "ガラス",
+     "reading": "ガラス",
+     "meaning_zh": "玻璃",
+     "cat": "片假名"
+    },
+    {
+     "word": "トイレ",
+     "reading": "トイレ",
+     "meaning_zh": "廁所、洗手間",
+     "cat": "片假名"
+    },
+    {
+     "word": "コップ",
+     "reading": "コップ",
+     "meaning_zh": "杯子",
+     "cat": "片假名"
+    },
+    {
+     "word": "ちっとも",
+     "reading": "ちっとも",
+     "meaning_zh": "一點也（不）",
+     "cat": "副詞"
+    },
+    {
+     "word": "決して",
+     "reading": "けっして",
+     "meaning_zh": "絕對（不）",
+     "cat": "副詞"
+    },
+    {
+     "word": "例えば",
+     "reading": "たとえば",
+     "meaning_zh": "例如、比方說",
+     "cat": "副詞"
+    }
+   ]
   }
  }
 }
