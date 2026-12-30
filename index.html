@@ -73,7 +73,7 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
     <div style="border-top:1px solid var(--line);margin:6px 4px"></div>
     <a href="#" id="authLink">用 Google 登入</a>
     <a href="privacy.html" style="font-weight:400;font-size:14px">隱私權說明</a>
-    <div style="font-size:12px;color:var(--mute);padding:4px 14px">網站版本 2026-12-25</div>
+    <div style="font-size:12px;color:var(--mute);padding:4px 14px">網站版本 2026-12-30</div>
   </nav>
 </div></header>
 
@@ -131,7 +131,7 @@ rt{font-size:.55em;color:var(--mute)}body.nofuri .furi rt,.quiz.nofuri rt{displa
 .empty-pane{padding:28px;text-align:center;color:var(--mute)}
 </style>
 <div class="dayline" id="dayline"><span id="dayText"></span><a href="#home">回首頁換日期</a></div>
-<div class="tools" style="margin:8px 0 0"><button class="chip needsay" id="rateBtn" style="display:none">朗讀速度：正常</button></div>
+<div class="tools" style="margin:8px 0 0"><button class="chip needsay" id="rateBtn" style="display:none">朗讀速度：正常</button><label class="chip needsay vpick">朗讀聲音<select id="voiceSel" aria-label="朗讀聲音" style="display:none"></select></label><button class="chip needsay" data-s="vtest">試聽</button></div>
 <p class="note" id="sayNote" style="display:none"></p>
 
 <section class="pane on" id="pane-news">
@@ -210,6 +210,7 @@ textarea{width:100%;min-height:76px;font:16px/1.6 var(--jpf);padding:10px;border
 .ans .lb{font-size:12px;color:var(--mute);display:block}
 .rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 .rec input{position:absolute;opacity:0;width:1px;height:1px}
+.vpick select{font:inherit;font-size:14px;border:0;background:transparent;color:inherit;max-width:12em}
 .recmsg{font-size:14px;color:var(--mute);margin-top:6px}.recmsg:empty{display:none}.rt{font-variant-numeric:tabular-nums}
 .rec .live{color:var(--shu);font-weight:700}
 .heard{margin-top:8px;font-size:14px}
@@ -237,6 +238,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const furi=s=>esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
 const bare=s=>esc(String(s??'').replace(/\{([^|{}]+)\|[^{}]+\}/g,'$1'));
+const jtxt=s=>String(s||'').replace(/\{([^|{}]+)\|[^{}]+\}/g,'$1').replace(/【[^】]*】/g,'').trim();
 const plain=s=>String(s||'').replace(/(\d?)\{([^|{}]+)\|([^{}]+)\}/g,(m,d,k,r)=>d?d+k:r).replace(/【[^】]*】/g,'');
 const kana=s=>String(s||'').replace(/\{([^|{}]+)\|([^{}]+)\}/g,'$2');
 const pad=n=>String(n).padStart(2,'0');
@@ -334,7 +336,7 @@ function relRows(v,key){
 }
 function wordCard(v,key,showCat){
   const pos=VT.includes(v.vt)?`<span class="tag vt">${esc(v.vt)}</span>`:`<span class="vr">${esc(v.pos)}</span>`;
-  return `<div class="v"><div class="vh"><span class="vw jp">${esc(v.word)}</span>${sb(key,[v.reading||plain(v.word)])}<span class="vr jp">${esc(v.reading)}</span>${showCat&&v.cat?`<span class="tag cat">${esc(v.cat)}</span>`:''}<span class="tag">${esc(v.level)}</span>${pos}</div><div class="vd"><span class="jp">${furi(v.explain_ja)}</span><b>${esc(v.meaning_zh)}</b></div>${relRows(v,key)}<ol class="ex">${(v.examples||[]).map((e,j)=>`<li><span class="row"><span class="jp">${furi(e.ja)}</span>${sb(key+'-'+j,[plain(e.ja)])}</span><span class="z"><button class="tr" data-tr>點一下看翻譯</button><span class="zt" data-tr hidden>${esc(e.zh)}</span></span></li>`).join('')}</ol></div>`;
+  return `<div class="v"><div class="vh"><span class="vw jp">${esc(v.word)}</span>${sb(key,[v.reading||plain(v.word)])}<span class="vr jp">${esc(v.reading)}</span>${showCat&&v.cat?`<span class="tag cat">${esc(v.cat)}</span>`:''}<span class="tag">${esc(v.level)}</span>${pos}</div><div class="vd"><span class="jp">${furi(v.explain_ja)}</span><b>${esc(v.meaning_zh)}</b></div>${relRows(v,key)}<ol class="ex">${(v.examples||[]).map((e,j)=>`<li><span class="row"><span class="jp">${furi(e.ja)}</span>${sb(key+'-'+j,[jtxt(e.ja)])}</span><span class="z"><button class="tr" data-tr>點一下看翻譯</button><span class="zt" data-tr hidden>${esc(e.zh)}</span></span></li>`).join('')}</ol></div>`;
 }
 function renderNews(){
   const L=lessons[sel];$('newsEmpty').style.display=L?'none':'block';$('newsBox').style.display=L?'block':'none';if(!L)return;
@@ -342,7 +344,7 @@ function renderNews(){
   $('lMeta').innerHTML=`<span>${esc(L.date)}</span><span>${esc(L.source)}</span>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">閱讀原文</a>`:''}`;
   $('lTitle').innerHTML=furi(L.title_ja);
   $('lBody').innerHTML=(L.summary_ja||'').split(/\n+/).map(p=>`<p>${furi(p)}</p>`).join('');
-  sayMap.news=[plain(L.title_ja),...(L.summary_ja||'').split(/\n+/).map(plain)].filter(Boolean);
+  sayMap.news=[jtxt(L.title_ja).replace(/\s+/g,'、'),...(L.summary_ja||'').split(/\n+/).map(jtxt)].filter(Boolean);
   $('lZh').textContent=L.summary_zh||'';
   $('lVocab').innerHTML=(L.vocab||[]).map((v,i)=>wordCard(v,'nw'+i,false)).join('');
   renderQuiz('newsQuiz',qsOf('newsQuiz'),rec()[sel]);
@@ -372,11 +374,11 @@ function renderQuiz(id,qs,done){
     const head=`<div class="qt"><span>${i+1}.</span><span class="qk">${esc(KIND[q.kind]||'選擇')}</span>${q.from&&q.from!==sel?`<span class="qk">複習 ${esc(q.from)}</span>`:''}<span class="jp" style="flex-basis:100%">${furi(q.q)}</span></div>`;
     const t=q.type||'choice';
     if(t==='choice'){
-      const listen=q.kind==='listen'?`<div style="margin-bottom:8px">${sb(id+'L'+i,[plain(q.say||'')])}<span class="note" style="margin-left:6px">按喇叭聽日文</span></div>`:'';
+      const listen=q.kind==='listen'?`<div style="margin-bottom:8px">${sb(id+'L'+i,[jtxt(q.say||'')])}<span class="note" style="margin-left:6px">按喇叭聽日文</span></div>`:'';
       const opts=(q.options||[]).map((o,j)=>{let c='opt';if(show&&done){if(j===q.answer)c+=' right';else if(ans[i]===j)c+=' wrong'}else if(S.picks[i]===j)c+=' pick';return `<button class="${c}" data-q="${i}" data-o="${j}" ${show?'disabled':''}><span class="jp">${q.kind==='listen'?bare(o):furi(o)}</span></button>`}).join('');
       return `<div class="q">${head}${listen}<div class="opts">${opts}</div>${show&&done?`<div class="exp">正解：${'ABCD'[q.answer]??''}　${esc(q.explain)}</div>`:''}</div>`;
     }
-    const refBox=`<div class="ans"><span><span class="lb">參考答案</span><span class="jp">${furi(q.ref)}</span></span>${sb(id+'R'+i,[plain(q.ref)])}</div>${q.explain?`<div class="exp">${esc(q.explain)}</div>`:''}`;
+    const refBox=`<div class="ans"><span><span class="lb">參考答案</span><span class="jp">${furi(q.ref)}</span></span>${sb(id+'R'+i,[jtxt(q.ref)])}</div>${q.explain?`<div class="exp">${esc(q.explain)}</div>`:''}`;
     const val=show?sf[i]:S.selfs[i];
     const labels=t==='speak'?['我念對了','還要再練習']:['我寫對了','還要再練習'];
     const selfBox=`<div class="self">${['ok','ng'].map((v,n)=>`<button class="chip ${val===v?'on':''}" data-self="${i}" data-v="${v}" ${show?'disabled':''}>${labels[n]}</button>`).join('')}</div>`;
@@ -496,7 +498,20 @@ function renderBank(){
 $('bankBar').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){bankCat=b.dataset.cat;renderBank()}});
 
 /* ---------- read aloud (Japanese voice only) ---------- */
-const pickVoice=()=>{try{const vs=ss?ss.getVoices().filter(x=>/^ja(-|_|$)/i.test(x.lang)):[];jaVoice=vs.find(v=>/google|kyoko|otoya|nanami|haruka/i.test(v.name))||vs[0]||null}catch(e){}};
+const jaVoices=()=>{try{return ss?ss.getVoices().filter(x=>/^ja(-|_|$)/i.test(x.lang)):[]}catch(e){return []}};
+const vScore=v=>{const n=v.name||'';let s=0;
+  if(/premium|enhanced|natural|neural|高品質|強化|拡張|siri/i.test(n))s+=100;
+  if(/nanami|keita|aoi|daichi|mayu|naoki|shiori|kyoko|otoya|o-ren|hattori|google/i.test(n))s+=40;
+  if(v.localService===false)s+=10;
+  if(/compact|eloquence|novelty|grandma|grandpa|rocko|shelley|sandy|flo|reed|eddy/i.test(n))s-=60;
+  return s};
+let voicePref='';try{voicePref=localStorage.getItem('jaVoice')||''}catch(e){}
+const pickVoice=()=>{const vs=jaVoices();jaVoice=(voicePref&&vs.find(v=>v.name===voicePref))||vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0]||null;fillVoiceSel()};
+function fillVoiceSel(){const sel=$('voiceSel');if(!sel)return;const vs=jaVoices().slice().sort((a,b)=>vScore(b)-vScore(a));
+  if(!vs.length){sel.style.display='none';return}
+  const best=vs[0];sel.style.display='';
+  sel.innerHTML=`<option value="">自動（${esc(best.name)}）</option>`+vs.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}${vScore(v)>=100?' ★':''}</option>`).join('');
+  sel.value=voicePref&&vs.some(v=>v.name===voicePref)?voicePref:''}
 function mark(k){document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k));document.querySelectorAll('.chip[data-s="news"] span').forEach(s=>s.textContent=k==='news'?'停止朗讀':'朗讀新聞')}
 function note(t){$('sayNote').textContent=t;$('sayNote').style.display='block'}
 function stopSay(){sayKey=null;mark(null);try{ss&&ss.cancel()}catch(e){}}
@@ -506,7 +521,7 @@ async function say(k){
   if(!ss){note('這個瀏覽器不支援朗讀。');return}
   pickVoice();if(!jaVoice){note('這台裝置沒有日文語音，無法朗讀。可以在系統設定中加入日文（日本語）語音。');return}
   stopSay();sayKey=k;mark(k);
-  for(const text of lines){if(sayKey!==k)break;await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=jaVoice;u.rate=slow?0.7:0.95;u.onend=u.onerror=res;ss.speak(u)})}
+  for(const text of lines){if(sayKey!==k)break;await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=jaVoice;u.rate=slow?0.8:1;u.onend=u.onerror=res;ss.speak(u)})}
   if(sayKey===k){sayKey=null;mark(null)}
 }
 if(ss){pickVoice();try{ss.addEventListener('voiceschanged',pickVoice)}catch(e){}}else document.body.classList.add('nosay');
@@ -520,6 +535,8 @@ document.addEventListener('click',e=>{
   const l=e.target.closest('[data-login],#authLink');if(l){e.preventDefault();closeMenu();me?logout():login()}
 });
 $('rateBtn').style.display='';
+sayMap.vtest=['こんにちは。今日も一緒に日本語を勉強しましょう。'];
+$('voiceSel').onchange=()=>{voicePref=$('voiceSel').value;try{localStorage.setItem('jaVoice',voicePref)}catch(e){}pickVoice();say('vtest')};
 $('rateBtn').onclick=()=>{slow=!slow;$('rateBtn').textContent='朗讀速度：'+(slow?'慢速':'正常');$('rateBtn').classList.toggle('on',slow)};
 $('cal').addEventListener('click',e=>{const b=e.target.closest('.day.has');if(b)open(b.dataset.k,D(b.dataset.k).news?'news':'vocab')});
 $('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
